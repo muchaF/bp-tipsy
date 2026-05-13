@@ -1,2 +1,0 @@
-regenerate models hints
-    php artisan ide-helper:models -W 

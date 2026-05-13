@@ -1,0 +1,740 @@
+% Pro kompilaci po částech (viz projekt.tex), nutno odkomentovat a upravit
+% \documentclass[../projekt.tex]{subfiles}
+% \begin{document}
+
+\chapter{Úvod}
+Před začátkem této práce stála myšlenka, která vzešla z rozhovoru s majitelem jednoho brněnského podniku. Ten se dlouhodobě potýkal s nerostoucí klientelou a nedostatečným finančním ziskem. Východiskem by samozřejmě byla propagace, na kterou majiteli však chyběly finanční prostředky nebo technické znalosti. Potížím podobného typu čelí samozřejmě více podniků. Získání a udržení místa na trhu je klíčové pro zajištění jejich provozuschopnosti. 
+
+Na opačné straně stojí zákazníci, kteří by rádi zkoušeli nová místa, ale nechtějí ztrácet čas vlastním průzkumem. V důsledku chodí stále do týchž podniků, přestože k nim mají mnohdy výhrady, například ohledně vyšší ceny nebo nižší kvality služeb. 
+
+Potenciální společné řešení problémů obou skupin přináší aplikace navržená v rámci této bakalářské práce. Podnikům se dostane možnost zviditelnit se skrze vypisování speciálních akcí a nabídek prostřednictvím kupónů, které budou dostupné pouze uživatelům aplikace. Uživatelé aplikace, tedy zákazníci, tak mohou ušetřit a současně mají prostředek, jak poznávat nová místa. Majitelé podniků sice mají určité finanční ztráty z poskytování těchto odměn, avšak jen za zákazníky, kteří se reálně dostaví a je u nich šance další útraty. 
+
+  
+
+Práce je strukturována do pěti kapitol. První kapitola \ref{chapter:teorie} se zabývá představení zvažovaných technologií, jejich případným porovnáním a následnou volbou mezi nimi. Dále vymezuje cílové skupiny a přibližuje existující alternativní aplikace, včetně jejich společných prvků, rozdílů a možných nedostatků. Na toto kritické zhodnocení navazuje druhá kapitola~\ref{chapter:navrh}, která představuje počáteční koncept fungování aplikace. Následně byl proveden průzkum potřeb cílových skupin. Na základě analýzy získaných dat byl prvotní koncept upraven do podoby finálního návrhu, včetně grafického prototypu hlavních prvků. Třetí sekce \ref{chapter:implementace} popisuje samotnou implementaci, konkrétní řešení problémů a představuje výslednou aplikaci. Čtvrtá kapitola \ref{chapter:user_verifitcation} prezentuje výsledky uživatelského měření, při kterém uživatelé z testovací skupiny hodnotili aplikaci. Závěrečná pátá kapitola uvádí hlavní výsledky a~představuje plán budoucího nasazení aplikace. 
+
+
+\chapter{Teorie}
+\label{chapter:teorie}
+
+Tato sekce se věnuje položení teoretických základů, ze kterých se vychází v dalších pasážích práce. Představené technologie zahrnují použité při implementaci či návrhu, ale i ty nepoužité, které byly porovnány pro výběr vhodnějších z nich. Kromě toho jsou vytyčeny i cílové skupiny, včetně lokace a zhodnoceny existující aplikace, co jsou konceptem nebo zpracováním relevantní v kontextu navrhované aplikace.
+
+
+\section{Vývoj mobilní aplikace}
+Vývoj aplikace neznamená pouze psaní kódu, ale také analýzu nástrojů, které pro to budou vhodné. Tato podkapitola se proto zaměřuje na představení nástrojů zvážených při výběru pro účely implementace. 
+
+Dle dostupné statistiky pro Českou republiku\footnote{Dostupné z: \href{https://gs.statcounter.com/os-market-share/mobile/czech-republic}{gs.statcounter.com/os-market-share/mobile/czech-republic}} je poměr uživatelů využívajících operační systém Android a iOS přibližně 3 : 1 a dohromady tvoří přes 99\% celého trhu. Je proto v~zájmu aplikace, aby byla dostupná pro obě platformy. Toho lze docílit dvěma způsoby. První způsob je nativní vývoj individuálně pro každou z platforem. Výsledkem může být optimalizovanější aplikace s hlubší integrací pro danou platformu \cite{NativeXplatform}. Vzniká však nutnost vytvořit a nadále spravovat dvě oddělené aplikace. Do této kategorie spadá například SwiftUI pro iOS a Jetpack Compose pro Android.
+
+Druhou možností je využití multiplatformních frameworků, které umožňují vývojáři psát jeden kód a následně ho distribuovat na obě platformy. Vývoj tak může být rychlejší a efektivnější hlavně při nižším počtu lidí pracujícím na vývoji \cite{NativeXplatform}. Zároveň je eliminována možnost vzniku logické odchylky, což současně snižuje nároky na testování. Stejně tak je tomu i u grafické podoby, která je konzistentní mezi verzemi. Z těchto důvodů byly zvažovány pouze multiplatformní frameworky, jmenovitě React Native a Flutter.
+
+\subsection{React Native}
+Framework je vyvíjen společností Meta platforms, dříve vystupující pod jménem Facebook Inc., pod kterým v první polovině roku 2015 poprvé představili React Native. Jeho využití lze najít v softwarových produktech mateřské společnosti, to je například Meta Horizon, Facebook a správce reklam pro Facebook. Dále jej využívá velké množství dalších aplikací, mezi nimi Microsoft Teams, Shopify, Discord nebo Coinbase.
+
+Princip budování aplikace je stejný jako v Reactu (knihovna pro JavaScript pro tvorbu webových aplikací). Tedy že se definují jednotlivé komponenty jako karty produktu, ze kterých se skládá celá stránka, nebo tlačítko pro přidání do oblíbených. Komponenta samozřejmě může a často i obsahuje jiné komponenty, ve výsledku tak tvoří stromovou strukturu. Kromě vizuálního popisu specifikuje také, jak se mají data zpracovat a interpretovat uživateli (např. standardní časový formát se převede na slovní popis). Komponenty mohou být bezstavové a stavové, první jmenované nemají žádný stav, vykreslí se vždy stejně, popřípadě podle toho, jaká data jsou jim předána. Stavové komponenty mají vnitřní hodnotu, kterou si drží během své doby životnosti (galerie může mít například svůj index aktuálního snímku). Změna stavu takové komponenty zapříčiní její překreslení, takže i všech komponent, které obsahuje. Vzniká tím řetězová reakce, šířící se od rodiče dolů ve zmíněné stromové struktuře.
+
+Na totožném principu funguje i React Native, ten ale, jak jméno napovídá, využívá nativních prvků dané platformy a nevyužívá webový prohlížeč. V Reactu pro web by se pro zobrazení textu použilo HTML značky \texttt{<p>} pro paragraf. V React Native pro to slouží komponenta \texttt{<Text>}, která se podle platformy interpretuje jako \texttt{<TextView>} na Adroidu a~jako \texttt{<UITextView>} na iOS\footnote{Dostupné z: \href{https://reactnative.dev/docs/intro-react-native-components}{reactnative.dev/docs/intro-react-native-components}}. Díky tomuto přístupu se aplikace blíží výkonnostně i pocitově těm nativním. 
+
+Aplikace používající tento framework se programují v JavaScriptu, popřípadě TypeScriptu, na který jsou nové projekty React Native cílené. Ten mimo jiné umožňuje definování typů a poskytuje lepší vývojářské nástroje. Jak už je pro tyto jazyky obvyklé, i~pro React Native existuje velké množství komunitních knihoven, některé z nich se již staly absolutním standardem. 
+
+
+
+\subsection{Flutter}
+Flutter je o dva roky mladší alternativa k React Native od společnosti Google, která jej taktéž používá pro tvorbu svých aplikací. Uplatnil se u Google Pay, Google Earth, Google Classrooms a dalších produktech, i od ostatních společnost jako Alibaba, BMW a eBay. 
+
+Princip je opět velmi podobný jako u React Native. Komponenta je referována jako widget, ale stále platí, že popisuje jak vzhled, tak i logiku. Kromě základních (primitivních) komponent může obsahovat i ty definované programátorem, takto vzniká již představená stromová struktura. U stavových a bezstavových komponent také není větší odchylka v tom, jak fungují. 
+
+V čem se naopak liší je způsob vykreslování. Flutter totiž nevyužívá nativních komponent platformy, ale přímo komunikuje s grafickým procesorem. Šetří tak výkon a latenci na překladu a komunikování s nativním pohledem skrz abstrakční vrstvu, které vůbec neprovádí. Je tak zajištěna úplná vizuální konzistence na všech platformách a není nijak ovlivněn novými verzemi operačních systému, které mění vzhled nativních komponent. To samozřejmě znamená, že se budou objevovat drobné inkonzistence mezi Flutter komponentami od těch nativních, protože se vždy jedná pouze o věrnou napodobeninu. 
+
+Aplikace používající tento framework se vyvíjejí v jazyce Dart, který je rovněž pod záštitou společnosti Google. Syntaxí se podobá jazyku Java nebo JavaScriptu, do kterého lze i překládat a nasadit pro webový prohlížeč. Oproti Reactu nepoužívá značky pro popis vzhledu, ale třídní instance. Jejich vlastnosti jako barva, velikost atd. se předávají jako parametry. Rozložení komponent se řeší stejným způsobem, například instance \texttt{Center} má parametr \texttt{child}, kterým se předá komponenta, co se umístí na vertikální i horizontální střed plochy. Další klíčovou vlastností jazyka Dart je vynucená bezpečnost nulových hodnot (tzv.~Null Safety). Proměnné mohou nabývat pouze nenulové hodnoty, pokud při jejich deklaraci nebyla povolena nulová hodnota. Takové povolení se dělá přidáním znaku pro otazník \clqq?\crqq\ za datový typ, který se tím stává nulovatelný. Následně se v kódu při práci s~takovou proměnou musí vždy explicitně vyjádřit, že proměnná je nenulová, pokud je s~ní pracováno. To se dělá přidáním znaku pro vykřičník \clqq!\crqq\ za proměnou, obvykle se s~takovou proměnou pracuje pouze v bloku kódu vykonávaným pod podmínkou kontrolující nenulovost proměnné. Zamezuje se tak chybám vyvolaných referováním nulových hodnot, které jsou poměrně časté a obtížné na odhalení. 
+
+Pro srovnání je vhodným zdrojem komparativní studie z konce roku 2025 porovnávající \mbox{Flutter} a React Native \cite{tanveer2025comparative}. Uvedené výsledky měření zahrnují latenci zobrazení, využití procesoru a množství paměti vyžadované při běhu, vše na platformě Android a~iOS. \mbox{Flutter} dosáhl lepšího hodnocení ve všech metrikách a obou platformách. Nejvíc markantní rozdíl byl v latenci, kde byl React Native v průměru pomalejší o 85 milisekund, měl tak téměř dvakrát delší odezvu. Studie porovnala kromě technických měření i jak jsou oba frameworky přívětivé z pohledu vývojáře. Hodnotila se jednoduchost prvotního nastavení, integrace nástrojů, obtížnost udržování kódu, jeho čitelnost, strukturování, komunitní knihovna a~celková produktivita. Flutter téměř ve všech oblastech hodnocení obstál lépe s~výjimkou komunitních knihoven. Komunitní knihovny React Native jsou často chváleny i~mimo rámec této studie. Nebyla opomenuta ani statistika z pohledu běžných uživatelů. Na pětistupňové škále označovali, jak na ně působí výsledná aplikace, co se týče jednoduchosti navigace, \mbox{responsivity}, konzistence grafického vzhledu napříč systémem, pochopitelnosti zpětné vazby na interakce uživatele a celková spokojenost. Opět byl ve všech 5 kategoriích lépe hodnocen Flutter, většinou byl však rozdíl v~řádech desetin. Za zmínku stojí, že největší rozdíl v~hodnocení bylo sedm desetin u responsivity. To koreluje se zmíněnou vyšší latencí, což potvrdili i uživatelé. Je však nutné podotknout, že statistika byla vytvořena z~odpovědí celkem 20~respondentů.
+
+Po zvážení obou možností a s přihlédnutím k osobním preferencím bude při implementaci použit framework Flutter.
+
+\section{Server}
+Pokud aplikace zobrazuje dynamická data musí jí být dostupný server, který je bude poskytovat. V rámci navrhované aplikace je to například seznam všech podniků, které mají být viditelné na mapě, jejich pozice, otevírací doba, zda jsou u nich  dostupné kupóny, popřípadě co nabízí a další. I při obsahu, který se jeví potenciálně neměnný, je nutné zvážit, zda je v~aplikaci skutečně statický. Proces úpravy takového obsahu vyžaduje vydání nové aktualizace, kterou si uživatelé následně musí stáhnout a může to tak ubírat z jejich uživatelského zážitku. 
+
+Jak tomu napovídá předchozí odstavec, lze s jistotou říci, že se vývoj navrhované aplikace neobejde bez takového serveru. Tato podkapitola je proto věnována představení důležitých technologií a možností realizace, které byly za tímto účelem zvažovány.
+
+\subsection{REST API}
+Obecně slouží aplikační rozhraní (API) ke zpřístupnění vybraných informací a funkcí dalším programům a tím zprostředkovává výměny dat a interakce mezi nimi. REST je akronym názvu \uv{Representational State Transfer} a jedná se o styl architektury právě API webových služeb \cite{RESTAPI}. 
+
+Požadavky i odpovědi se posílají s použitím protokolu HTTP a tělo zprávy je nejčastěji ve formátu XML nebo JSON. Návratové hodnoty odpovědí používají stejnou sémantiku jako HTTP protokol, popsanou v RFC 9110.
+
+\subsection{Backend-as-a-Service}
+\label{BaaS}
+Jedná se o cloudovou službu, která neřeší pouze hostování, ale i některé aspekty vývoje a~provozování backend aplikace. Poskytuje hotové řešení pro obvyklé potřeby, jako je například správa uživatelů, jejich registrace, autentizace, zasílání informací přes mail a další. Při programování funkcionalit se využívá knihoven a vývojových balíčků konkrétního poskytovatele. Stejně tak je i tvorba databáze zjednodušená, často bez schématu, definovaná pouze ve formátu JSON. 
+
+V závislosti na poskytovateli může být řešeno i testování nových verzí, sběr metrik o provozu, jejich analýza, optimalizace nebo zabezpečení. Významnými společnostmi na tomto trhu je například Firebase\footnote{Dostupné z: \href{https://firebase.google.com/}{firebase.google.com/}}, AWS Amplify\footnote{Dostupné z: \href{https://aws.amazon.com/amplify/}{aws.amazon.com/amplify/}} nebo Azure\footnote{Dostupné z: \href{https://azure.microsoft.com/}{azure.microsoft.com/}}, které spadají pod mateřské společnosti Google, Amazon a Microsoft.
+
+Místo fixního poplatku za server se náklady počítají na základě skutečného provozu. Všechny služby mají přesně definovaný poměr ceny vůči metrice, která kvantifikuje, jak moc je služba využívána. U databáze se může například jednat o její celkovou velikost nebo počet zápisů a čtení za měsíc. Často jsou u služeb stanoveny spodní hranice a pokud nejsou přesáhnuté, je provoz bezplatný.
+
+\subsubsection{Výhody}
+\begin{itemize}
+    \item Rychlost vývoje na začátku,
+    \item automatické škálování podle aktuálního vytížení aplikace.
+\end{itemize}
+
+\subsubsection{Nevýhody}
+\begin{itemize}
+    \item Vázání se na konkrétního poskytovatele,
+    \item minimální volnost při výběru technologií.
+\end{itemize}
+
+\subsection{Virtuální privátní server}
+Zkráceně VPS je server běžící na virtualizovaném stroji, který provozuje poskytovatel. Na fyzickém serveru může běžet současně víc virtuálních serverů, každý s vlastní kopií operačního systému a bez vzájemného narušení soukromí. Konfigurace systému a instalace nástrojů je čistě v režii klienta, v tomto kontextu tedy vývojáře backend části aplikace. To znamená úplnou volnost při výběru technologií, ale i větší časovou náročnost v počátku vývoje a následné údržbě.
+
+U této volby se lze rozhodnout pro robustní framework, součástí kterého budou i integrované nástroje řešící obvyklé potřeby aplikací. Příkladem je PHP framework Laravel\footnote{Dostupné z: \href{https://laravel.com/}{laravel.com}}, který (dle vyjádření autora) byl vytvořen kvůli absenci základních funkcionalit v tehdejších alternativách \cite{phpframeworks}. V aktuální podobě se jedná o kompletní ekosystém s balíčky, nástroji pro nasazení, monitorování aplikací atd. Kromě jiného tak řeší autentizaci, autorizaci a~jednotné objektové rozhraní pro různé databázové systémy. Na rozdíl od BaaS popsaném v~sekci \ref{BaaS} není problém zvolit alternativní možnosti, jako jsou například balíčky třetích stran.
+
+Opačný přístup volí například minimalistický framework OpenAPI\footnote{Dostupné z: \href{https://fastapi.tiangolo.com/}{fastapi.tiangolo.com}} pro jazyk Python. Ten poskytuje pouze nejnutnější funkcionalitu a často je třeba použít knihovny třetích stran. Výsledná architektura tak může více reflektovat potřeby aplikace, ale tato svoboda je také spojená s nutností řešit závislosti, kompatibilitu apod. 
+
+\subsubsection{Výhody}
+\begin{itemize}
+    \item Větší kontrola nad serverem,
+    \item volnost při výběru technologií,
+    \item možnost migrace mezi poskytovateli.
+\end{itemize}
+
+\subsubsection{Nevýhody}
+\begin{itemize}
+    \item Nutnost větších technických znalostí,
+    \item údržba v produkci.
+\end{itemize}
+
+Po kritickém zhodnocení obou alternativ byla pro účely práce dána přednost virtuálnímu privátnímu serveru, konkrétně s použitím frameworku Laravel.
+
+\section{Představení dalších nástrojů}
+
+Následující podsekce představuje další nástroje, které splňují potřeby ostatních vybraných technologií a vyhovují osobním preferencím. Jedná se o vývojové prostředí pro implementaci Visual Studio Code a aplikaci pro návrh uživatelského rozhraní Figma.
+
+\subsection{Visual Studio Code}
+
+Jedná se o bezplatný editor zdrojového kódu distribuovaný jako open-source\footnote{Dostupné z: \href{https://code.visualstudio.com/}{code.visualstudio.com}} a je jednou ze dvou možností pro vývoj při použití frameworku Flutter, uvedených na jejich oficiálních stránkách. Druhou alternativou je Android Studio, přičemž online editor DartPad ani nebyl zvažován, protože je určený na úpravu pouze jednoho souboru. Visual Studio Code (dále jen VS Code) byla dána přednost, protože zde lze použít jeden editor jak pro frontend, tedy Flutter, tak současně pro backend, konkrétně Laravel. 
+
+
+Silnou stránkou VS Code je jeho rozsáhlý katalog rozšíření editoru, které například přidávají nová barevná schémata, možnosti ladění programů, integraci nástrojů třetích stran, podporu celých jazyků atd. Vydavatel může být každý, kdo projde procesem publikování, ale případná rizika minimalizuje bezpečnostní opatření chránící uživatele.
+
+VS Code má vhodné rozšíření právě i pro Flutter\footnote{Dostupné z: \href{https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter}{marketplace.visualstudio.com/items?itemName=Dart-Code.flutter}}, které přidává zvýraznění syntaxe jazyka Dart, automatické formátování, nástroje na refaktorování kódu, ale i kompilace, sestavení a následné nahrání aplikace do virtualizovaného nebo fyzicky připojeného zařízení. Taktéž existuje rozšíření přidávající podporu pro vývoj frameworku Laravel\footnote{Dostupné z: \href{https://marketplace.visualstudio.com/items?itemName=laravel.vscode-laravel}{marketplace.visualstudio.com/items?itemName=laravel.vscode-laravel}}.
+
+\subsection{Figma}
+
+Figma je webová aplikace pro vektorový grafický návrh uživatelského rozhraní používaná pro prototypování před implementací. Návrh není limitován pouze na statický náhled, díky možnosti různých přechodů mezi propojenými plátny. Ty jsou aktivovány interaktivními komponentami, reagujícími na různé uživatelské vstupy. Finální prototyp se tak blíží spíše k jednoduché demonstrační verzi aplikace. 
+
+\section{Cílové skupiny}
+\label{sectin:target_group}
+Výběr cílové skupiny je klíčový pro pozdější analýzu jejích potřeb, ověření návrhu a testování. Subjekty mimo zvolené skupiny však nejsou nijak limitovány v používání aplikace, naopak se očekává jejich částečné zastoupení v demografii uživatelů. Pro účely analýzy byly vytyčeny tyto tři cílové skupiny: lokace, podniky a uživatelé.
+
+\subsection{Lokace}
+Pro počáteční nasazení navrhované aplikace musí být zvolena adekvátní lokace, tedy dostatečně velká, aby počet fyzicky existujících podniků nebyl limitující faktor. Současně dost malá, aby počet partnerských podniků nebyl rozprostřen na příliš velké ploše. Pro komunikaci s podniky a ladění aplikace během prvotního nasazení bude důležitá i dostupnost osob zodpovědných za provoz aplikace.  Město Brno bylo vybráno jako ideální lokace, neboť splňuje všechny zmíněné požadavky.     
+
+\subsection{Podniky}
+Aplikace bude zobrazovat podniky prodávající alkoholické nápoje, jmenovitě tedy bary, hospody, kluby, společenské akce a další. Cílí konkrétně na menší podniky, které mohou mít problémy prorazit na trh. Ze spolupráce mohou benefitovat zviditelněním se, nehledě na to, zda již používají jiné způsoby reklamy. 
+
+\subsection{Uživatelé}
+Vzhledem k charakteru podniků byla spodní věková hranice uživatelů určena na 18~let, tedy minimální věkové hranici pro nákup a konzumaci alkoholu v České republice. Ačkoliv nezletilým uživatelům nic nebrání v používání aplikace, finální funkčnost je pro ně výrazně omezená. Jako horní věková hranice cílové skupiny uživatelů bylo stanoveno 30 let, jelikož původní myšlenka byla aplikaci směřovat k vysokoškolským studentům.  
+
+
+\section{Kritické zhodnocení existujících aplikací}
+Podrobná analýza existujících aplikací může odhalit přesycení trhu v dané oblasti, tedy nízkou poptávku po novém řešení nebo naopak absenci existující alternativy. Tato sekce je proto věnována zhodnocení a rozboru doposud existujících aplikací, které byly vybrány jako relevantní v kontextu této práce. 
+
+U každé vybrané aplikace jsou uvedeny základní informace následované dvěma seznamy pro podobnosti a rozdíly. Záměrně nebylo použito označení jako silné a slabé stránky nebo výhody a nevýhody. Uvedené aplikace mají jiné cíle, než jaké si dává tato práce, proto takové hodnocení není na místě. Také jsou tyto pojmy často spojeny se subjektivním názorem, kterému se porovnání snaží vyvarovat.
+
+Body v seznamu podobností jmenují vlastnosti, kvůli kterým byla aplikace vybrána jako relevantní. Případně že bod sloužil jako inspirace při návrhu. Rozdíly jsou naopak výčet nejdůležitějších vlastností, jakými se aplikace liší, tedy proč není plnohodnotnou alternativou.  
+
+\subsection{TasteTown}
+\label{ss:tastetown}
+Jedná se o mobilní aplikaci, která spojuje uživatele s provozovateli gastronomických podniků. Pokud se provozovatel rozhodne zapojit, má možnost vypsat kupón na exklusivní nabídku, nejčastěji v podobě jedna plus jedna zdarma. Uživatelé s placeným členstvím si naopak mohou vypsaný kupón rezervovat a následně využít.
+Pokud takové členství nemají, nejsou pro ně žádné nabídky k dispozici, vyjma první uvítací po založení účtu. V době psaní práce (tedy v lednu roku 2026) je cena členství na jeden měsíc 149 Kč.
+
+Obsluze zapojeného podniku nevznikají žádné komplikace s integrováním nového systému, jako je například skenování kódu kupónu pro aktivaci. V aplikaci je za tímto účelem vyhrazena obrazovka s akcí pro využití kupónu. Tu stačí vykonat před obsluhou tak, aby to viděla na obrazovce telefonu uživatele. Po využití bude kupón znovu dostupný po uplynutí lhůty uvedené v informacích o kupónu (viz obrázek \ref{fig:tastetown_detail}). 
+
+Aplikace aktuálně spolupracuje s podniky v šesti městech, konkrétně v Brně, Praze, Bratislavě, Ostravě, Varšavě a Krakově. Dle informacích na jejich webových stránkách\footnote{Dostupné přes: \href{https://www.tastetown.app/}{tastetown.app}} mají více než 200 000 uživatelů. To bohužel nelze ověřit, protože je aplikace distribuována prostřednictvím online obchod Google Play, kde je vidět pouze rozmezí počtu stáhnutí, v~případě aplikace TasteTown je to od 50 000 do 100 000 stažení. Pro operační systém iOS je dostupná přes obchod App Store, kde počet stažení vůbec není uveden. 
+
+% \begin{figure}[H]
+%     \centering
+%     \subfloat[\centering Mapa s několika značkami pro podniky]{{
+%         \includegraphics[width=0.3\linewidth]{obrazky-figures/tastetown_1.jpg}
+%     }}
+%     \subfloat[\centering Mapa po kliknutí na jeden z~podniků]{{
+%         \includegraphics[width=0.3\linewidth]{obrazky-figures/tastetown_2.jpg}
+%     }}
+%     \subfloat[\centering Stránka pro podnik s viditelným kupónem]{{
+%         \includegraphics[width=0.3\linewidth]{obrazky-figures/tastetown_3.jpg}
+%     }}
+%     \caption{Snímky obrazovky z aplikace TasteTown na operačním systému Android}
+%     \label{fig:screens:tastetown}
+% \end{figure}
+
+
+\begin{figure}[H]
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/tastetown_3.jpg}
+\caption{Na stránce pro podnik jsou vypsány dostupné kupóny.}
+        \label{fig:tastetown_detail}
+
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/tastetown_1.jpg}
+\caption{Na mapě jsou podniky znázorněny značkami v místě jejich lokace.}
+        \label{fig:tastetown_map}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/tastetown_2.jpg}
+\caption{Po kliknutí na značku lokace se zobrazí náhled podniku.}
+        \label{fig:tastetown_preview}
+
+\end{minipage}%
+\end{figure}
+
+
+\subsubsection{Podobnosti}
+\begin{itemize}
+    \item Hlavní obrazovka je věnována mapě (viz obrázky \ref{fig:tastetown_map} a \ref{fig:tastetown_preview}) a je to i preferovaný způsob vyhledávání a orientace mezi podniky. 
+    \item Poskytuje svým uživatelům exklusivní nabídky v podobě kupónů do podniků provozujících gastronomickou a hostinskou činnost. 
+    \item Jedna z lokalit, kde jsou partnerské podniky této aplikace, je město Brno, ve kterém aktuálně nabízí přes 300 nabídek. S ohledem na celkový počet měst, ve kterých TasteTown působí, lze Brno označit jako jednu z jejích cílových lokací.
+\end{itemize}
+
+\subsubsection{Rozdíly}
+\begin{itemize}
+    \item Na mapě je pouze jeden typ ukazatele značící podnik. Nelze tedy na základě mapy rozeznat, zda v danou chvíli má či nemá podnik otevřeno. Názorná ukázka je podnik na obrázku \ref{fig:tastetown_map} reprezentovaný ukazatelem nejvíc vlevo, který je zavřený v čase pořízení snímku.
+    \item  Aplikace se zaměřuje zejména na kupóny, není tedy ideální na vyhledávání dostupných podniků v blízkosti uživatele. Jako příklad lze uvést modelovou situaci, kdy by se uživatel rád najedl v lokaci, kde se právě nachází. V jeho přímé blízkosti je v~tu chvíli otevřená restaurace, která může náležitě uspokojit jeho potřeby. Jelikož ale zmíněná restaurace nemá vypsané žádné kupóny, uživatel se o ní nemůže dozvědět prostřednictvím této aplikace. 
+    \item Všechny kupóny, které byly v rámci analýzy nalezeny, nabízely jednu ze tří nabídek, tedy jedna plus jedna zdarma, nápoj zdarma nebo procentuální sleva na celý nákup přesahující minimální specifikovanou cenovou hranici. Z pohledu uživatele v~aplikaci nelze definitivně vyloučit, že není možné například vypsat časově limitovanou nabídku. Průzkum však minimálně nasvědčuje to, že nejde o standardně využívanou možnost.
+\end{itemize}
+
+
+
+
+\subsection{DUSK}
+Opět se jedná o mobilní aplikaci, která svým uživatelům nabízí speciální nabídky. Zaměřuje se čistě na alkoholické nápoje, dominují tedy podniky typu hospoda či bar. Nabídky jsou dostupné všem uživatelům po přidání platební karty. Využívání je limitováno na jednu nabídku denně a každý kupón může mít dodatečné restrikce. Příkladem takové restrikce lze vidět na obrázku \ref{fig:dusk_detail1}, kde uvedený kupón lze uplatit pouze v čase před 23:30.
+
+Kupóny se uplatňují stejným způsobem popsaným u předchozí aplikace, konkrétně v~druhém odstavci podsekce \ref{ss:tastetown}. Aplikace také slouží pro sbírání bodů za útratu ve vybraných podnicích, které následně lze využít pro vyzvednutí odměn. Taková odměna může být procentuální sleva na produkt nebo tomu podobné benefity. 
+
+Pro účely práce je však zajímavější funkcionalita pod záložkou Guides. Na této stránce je seznam událostí s různou tematikou, poklepání jedné z nich vede k otevření detailu dané události. Je k ní uveden krátký popisek a seznam podniků, které jsou tématikou nebo lokalitou vhodné. Obrázek \ref{fig:dusk_detail2} je právě takový detail události.
+
+Podniky využívající tuto aplikaci se nachází exklusivně ve Velké Británii, převážně ve větších městech. Bohužel není veřejně dostupný počet uživatelů a je tedy jedinou dostupnou informací počet stažení přes aplikaci Obchod Play, kde spadá mezi hranici 100~000 až 500~000 stažení. Na webových stránkách aplikace\footnote{Dostupné z: \href{https://blog.dusk.app/}{blog.dusk.app}} lze nalézt průměrný věk uživatelů aplikace, který činí 24 let. Tedy přesný průměr věkového rozmezí cílové skupiny vytyčený v rámci této práce. 
+
+% \begin{figure}[H]
+%     \centering
+%     \subfloat[\centering Mapa po kliknutí na podnik s~dostupným kupónem]{{
+%         \includegraphics[width=0.3\linewidth]{obrazky-figures/DUSK_1.jpg}
+%     }}
+%     \subfloat[\centering Sekce stránky s kupónem pro daný podnik]{{
+%         \includegraphics[width=0.3\linewidth]{obrazky-figures/DUSK_2.jpg}
+%     }}
+%     \subfloat[\centering Stránka pro seznam podniků uvedených pod aktivitou]{{
+%         \includegraphics[width=0.3\linewidth]{obrazky-figures/DUSK_3.jpg}
+%     }}
+%     \caption{Snímky obrazovky z aplikace DUSK na operačním systému Android}
+%     \label{fig:screens:dusk}
+% \end{figure}
+
+\begin{figure}[H]
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/DUSK_2.jpg}
+\caption{Náhled kupónu je uveden na profilu podniku.}
+    \label{fig:dusk_detail1}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/DUSK_3.jpg}
+\caption{Na stránce aktivity je vypsaný výběr podniků.}
+    \label{fig:dusk_detail2}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/DUSK_1.jpg}
+\caption{Po kliknutí na značku lokace se zobrazí náhled podniku.}
+    \label{fig:dusk_preview}
+\end{minipage}%
+\end{figure}
+
+\subsubsection{Podobnosti}
+\begin{itemize}
+    \item Aplikace DUSK se zaměřuje na spolupráci s bary a hospodami. S ohledem na průměrný věk uživatelů aplikace tedy lze označit jejich cílovou skupinu podniků i uživatelů za velice podobnou té vytyčené v rámci této práce (viz sekce \ref{sectin:target_group}).
+    \item Na mapě jsou vyznačené i~podniky, které právě nemají dostupný kupón, a jsou i~graficky rozdělené, jak lze vidět na obrázku \ref{fig:dusk_preview}. Na obrazovce je možné si povšimnout i~tlačítka OPEN NOW, po jeho stisknutí se na mapě zobrazují pouze otevřené podniky. 
+    \item Sekce s přehledem událostí přináší další způsob, jak uživatel může interagovat s aplikací a tím i objevit nová místa.
+\end{itemize}
+
+\subsubsection{Rozdíly}
+\begin{itemize}
+    \item Aplikace pro zobrazení mapy používá servery společnosti Google (identifikováno na základě vzhledu mapy, ikon a občasné chyby v zobrazení, při které je vidět logo společnosti Google). Kromě ukazatelů vykreslovaných aplikací DUSK jsou viditelné i~ty z Google Maps (zachyceno na obrázku \ref{fig:dusk_preview} v podobě menšího modrého ukazatele na levém okraji obrazovky).
+    \item Systém odměn nebude v žádném rozsahu zakomponován do aplikace tvořené v rámci této práce. 
+\end{itemize}
+
+
+\subsection{Další alternativy}
+Jako další alternativy nebo alespoň aplikace s podobným konceptem lze uvést BeerPass\footnote{Dostupné z: \href{https://beerpass.cz/}{beerpass.cz}}, \mbox{NeoTaste}\footnote{Dostupné z: \href{https://neotaste.com/}{neotaste.com}}, Too Good To Go\footnote{Dostupné z: \href{https://www.toogoodtogo.com}{toogoodtogo.com}}. První z uvedených poskytuje platícím uživatelům jedno pivo zdarma, a to každých 24 hodin ve vybraných partnerských podnicích. V datu 5.~7.~2026 byla cena měsíčního předplatného 99~korun a uživatelé si mohli vybrat celkem z 18 podniků v~Praze. Ještě před expandováním do Prahy byly partnerské podniky BeerPass pouze ve státě New York ve Spojených státech amerických. Jelikož je aplikace na českém trhu relativně nová a z hlediska provedení ne příliš zajímavá, nebyla jí dedikována v této kapitole celá sekce. 
+
+Druhá aplikace NeoTaste byla předlohou pro aplikaci TasteTown a v současné době jsou si velice podobné konceptem i provedením. NeoTaste je původně z Německa, ale již se rozšířil do několika dalších zemí Evropy. Poslední aplikace Too Good To Go pomáhá s~prodejem nezávadných potravin s končící trvanlivostí. Majitelé podniků mohou vypsat nabídku takového jídla za zvýhodněné ceny pro uživatele této aplikace. Ti si jej v~případě zájmu zarezervují a následně fyzicky na místě vyzvednou. Tato aplikace sice cílí na jiné cílové skupiny, ale v jejím rozhraní lze najít pro návrh relevantní komponenty, jako například mapu pro podniky a sekci nabídek.
+
+\chapter{Návrh}
+\label{chapter:navrh}
+
+Tato sekce se věnuje představení prvního konceptu, se kterým byly osloveny obě cílové skupiny. Dále specifikuje způsob sběru zpětné vazby, shrnutí celkového průběhu, včetně nejpřínosnějších poznámek a následné vyhodnocení získaných informací. Tyto připomínky adresuje podsekce se změnami, představující částečné i kompletní úpravy se zdůvodněním zvoleného řešení. Celý proces pak uzavírá grafický návrh uživatelského rozhraní aplikace. 
+
+
+\section{První koncept}
+Hlavní myšlenkou je spojit potenciální zákazníky s podniky, které pro ně mohou být atraktivní prostřednictvím kupónů. Takový kupón bude zpřístupňovat možnost uplatnit nárok na právě probíhající speciální nabídku. Týkaly by se především množstevní slevy a získání běžně prodávaného produktu zdarma při splnění určité podmínky, ať už zakoupení něčeho jiného, minimální výše celkové útraty nebo úplně jinou alternativu, kupříkladu být oblečen do specifického stylu oblečení. Určitě není cílem limitovat nabídky jenom na jeden specifický typ. Příklady, jak konkrétně mohou takové nabídky vypadat, jsou jedna plus jedna zdarma, pivo vlastního výběru zdarma k hlavnímu jídlu, 40 mililitrů destilátu zdarma za podmínky, že při uplatnění je zákazník oblečen do tradičního kroje během Velikonočního pondělí atd. 
+
+Přijímání kupónu by se provádělo přímo na místě bez potřeby rezervace pouhým potvrzením v rozhraní. Obsluha validuje, zda kupón, přesněji jeho využití, je platný, a následně poskytne uvedený benefit. Jako možné způsoby validace by bylo možné použít skenování QR kódu či čárového kódu obsluhou pomocí aplikace uzpůsobené za tímto účelem, nebo alfanumerický kód, který by se nadiktoval obsluze, aby ho mohla validovat. Každý takový kód by byl unikátní, takže by se zabránilo jeho opakovanému použití.
+
+Pokud by takové kupóny byly uvedeny pouze v nějakém seznamu, znamenalo by to dohledat si dodatečné informace o podniku, pro který jsou zveřejněné. Uvedení takových alespoň základních informací umožní uživateli rozhodnout se, zda je pro něj nabídka atraktivní bez externích zdrojů. Vhodnější pro takové potřeby bude použít mapu zobrazující geografickou polohu podniku a jasně signalizuje, zda je otevřen či zavřen a zda je právě k~dispozici speciální nabídka. Na první pohled budou tak zřejmé tyto údaje a jak daleko se přibližně dané místo nachází bez nutnosti další interakce s rozhraním. 
+
+Po poklepání vybraného místa na mapě by se zobrazil detail podniku obsahující dodatečné informace jako otevírací doba, krátký popisek, fotku interiéru a samozřejmě kupón, pokud je vypsaný. Cílem je umožnit uživatelům udělat rozhodnutí co nejrychleji v řádech minut. Uplatnění by tedy bylo spíše při hledání, kam se vydat právě teď, než při detailním plánování dopředu.
+
+Na mapě by nebyly zobrazené pouze podniky s právě aktivními kupóny a podmínkou by nebylo ani předchozí zapojení do aplikace. Svoje místo na mapě by měly všechny podniky, co splňují definici a nachází se v cílové lokaci. Tak se předejde situaci, kdy by chtěl uživatel najít vhodné místo pro strávení večera s přáteli, ale nejbližší zapojený podnik by se nacházel dva kilometry od aktuální polohy uživatele, přičemž nezapojený podnik přesně splňující jeho požadavky by se nacházel ve vedlejší ulici a pouze nebyl v aplikaci zobrazen. Jako zdroj dat pro zaplnění mapy by bylo možné využít mapové portály, například Google Maps\footnote{Dostupné z: \href{https://www.google.com/maps}{google.com/maps}} a~Mapy.com (dříve Mapy.cz)\footnote{Dostupné z: \href{https://mapy.com}{mapy.com}}. 
+
+
+Na obrázku \ref{fig:usecase} jsou znázorněné jednotlivé stavy uživatele a jak jsou ovlivněny používáním navrhované aplikace. V prvním stavu se bezradný uživatel snaží rozhodnou, do jakého podniku by měl dále zamířit. Na základě informací získaných z mapy v aplikaci se vydává na cestu k vybranému místu. Po uplatnění nároku na kupón se uživatel dostává do třetího stavu a obsluha podniku ověřuje platnost jeho kupónu. Následně je uživateli vydána jeho odměna, kterou si v posledním stavu užívá.  
+
+
+\begin{figure}[H]
+    \centerline{\includesvg[width=.9\linewidth]{obrazky-figures/usecase_diagram.svg}}
+\caption{Grafické znázornění uživatele při používání aplikace dle konceptu.}
+    \label{fig:usecase}
+\end{figure}
+
+
+\subsection{Financování provozních nákladů}
+
+Provozní náklady lze dělit do dvou kategorií, explicitní a implicitní \cite{mankiw2021principles}. Explicitní výdaje jsou ty, které musí být vyplaceny, aby se zajistila funkčnost. Mezi ně se jednoznačně řadí poplatek za běh serveru. Finanční částky, které nemusí být vyplaceny, spadají do druhé kategorie, tedy implicitní výdaje. Řadí se mezi ně hlavně čas strávený na technické údržbě (např. oprava chyb, co se projeví až po prvotním testování), zákaznický servis, péče o již zapojené podniky a samozřejmě i získávání nových podniků. Výdaje představují ušlý zisk člověka, který tento čas mohl věnovat jiné práci s finančním ohodnocením. Obě kategorie v součtu představují celkové provozní náklady. Část výdělku, co překoná explicitní výdaje, kompenzuje provozním osobám jejich potenciálně ušlý zisk. 
+
+Ideální by bylo, kdyby aplikace generovala alespoň takový finanční obnos, aby pokryl explicitní výdaje. Zobrazování reklam třetích stran přímo v aplikaci je jednou z možností. Jedná se ale o kompromis mezi uživatelskou přívětivostí a ziskem. Reklamu uživatelé často hodnotí negativně, hlavně při nevhodném umístění nebo načasování \cite{DBLP:journals/corr/GuiNH17}. Alternativou může být obsah aplikace přístupný pouze platícím uživatelům. S ohledem na výdaje a uživatelský obsah je vhodnější toto zpřístupnění udělit vždy na omezenou dobu za určitý poplatek, nikoliv neomezeně po uhrazení jednorázové částky. Takový model využívají například platformy pro distribuci obsahu na vyžádání, jako je Netflix nebo Disney+. Koncept prémiových účtů je však i v širokém spektru jiných softwarových služeb. Využívá jej právě i výše zmíněná aplikace TasteTown v sekci \ref{ss:tastetown}.
+
+Pouze platícím uživatelům by byla zpřístupněna možnost využít vypsané kupóny. Zbytek všech funkcí by zůstal dostupný každému, dokonce bez nutnosti založení uživatelského účtu. Kupóny uplatnitelné všemi, co mají založený účet, by nebyly úplně nereálné a mohly by se vypsat při speciálních událostech nebo jako uvítací nabídku pro nové uživatele. Nejednalo by se ale o standard. V rozhraní by se případně mohly zobrazovat reklamy, a to ideálně co nejméně rušivou formou. Platící uživatelé by měli aplikaci zcela bez reklam, což by byl další benefit předplatného.
+
+
+\section{Analýza potřeb uživatelů a podniků}
+S většinou aplikací po nasazení interaguje koncový uživatel, pro kterého byla aplikace tvořena. Jeho názor, očekávání a potřeby by proto rozhodně neměly být opomíjeny ani při vývoji. Existují aplikace, se kterými je uživatel do určité míry nucen pracovat z důvodu povolání nebo dalších okolností. To však není případem aplikace navrhované v rámci této práce. 
+
+Uživatelé, jejich ochota a motivace aplikaci používat přímo ovlivňuje její úspěšnost na trhu. Ochota závisí hlavně na tom, zda je uživatelské rozhraní přívětivé, tedy jestli netvoří překážku při používání. Motivace uživatele je dána přímo samotným konceptem, aktuálně dostupným obsahem a modelem, který bude dlouhodobě financovat náklady na spravování. 
+
+Přestože podnik, respektive jeho provozovatelé, obsluha nebo další osoby s ním spojené (dále jen reprezentanti podniků) budou s aplikací pracovat pouze minimálně, ani je nelze vynechat. Právě oni musí shledat koncept aplikace natolik atraktivní, aby byli ochotni se zapojit, konkrétně tedy vyhlašovat akce inzerované prostřednictvím kupónů. Bez jejich účasti bude aplikace postrádat obsah, a jak už bylo uvedeno, uživatel nebude mít motivaci k jejímu používání. 
+
+\subsection{Metodika}
+Pro potřeby analýzy jsou uživatelé dostupnější skupinou než reprezentanti podniků, kterých je značně nižší počet celkově. Proto nejdříve byli osloveni uživatelé, aby poskytli svoje názory, představy a potřeby pro ucelení prvního návrhu před jeho následným předložením reprezentantům podniků. 
+
+Získávání informací bylo provedenou ústní formou a to jak osobně, tak i prostřednictvím online komunikační platformy. Dotazovaným nebyl přímo předložen hotový koncept aplikace, který měli hodnotit. Spíše byli postaveni před to, jaká služba má být ve finále zprostředkována a co by měla nabízet. Na dotazovaných bylo přijít s myšlenkou, jaké mají představy, preference nebo očekávání. Pokud měl tázaný obtíže s pochopením specifické problematiky nebo možného využití, byly nastíněny modelové situace pro názorné přiblížení záměru.
+
+V rámci otázek o uživatelském rozhraní byli respondenti vyzváni, aby se pokusili uvést existující aplikace jako příklady dobré nebo špatné implementace dané funkcionality. Ty přitom nemusely být vůbec relevantní k navrhované aplikaci a sloužily čistě pro lepší pochopení odpovědi respondenta (např. dotazovaný ukázal vlastnost již existující aplikace, kterou on jako uživatel hodnotil pozitivně -- přepínání způsobů zobrazení map mezi satelitním a vektorovým). 
+
+\subsection{Poznatky z rozhovorů s respondenty ze skupiny uživatelů}
+Na začátku rozhovoru měla většina respondentů ze skupiny uživatelů problém pochopit záměr aplikace a vyjádřila pocit, že už existují alternativy. V tu chvíli bylo velice nápomocné nastínění konkrétní situace jako případu užití (např. jakým způsobem jsou zvyklí objevovat nové podniky v lokalitě, se kterou nejsou dobře obeznámeni). Následně většina uznala, že aktuálně neznají vhodnou existující alternativu, nebo dokonce vidí volné místo na trhu. Rozhovory trvaly v průměru od 10 do 15 minut, nejdelší trval přes hodinu čistého času. Celkový počet dotázaných pro skupinu uživatelů byl 14 osob a zastoupeni byli ženy, muži, studující i pracující různého věku v rozmezí cílové skupiny (tj. 18-30 let). Průměrný věk dotazovaných činil 23.5 let, 64 \% z nich tvořili muži a celkově 58~\% respondentů byli studenti. 
+
+Několik respondentů během dotazování projevilo kreativitu a přišli s nápady na rozšíření o další prvky. Větší část návrhů se převážně týkala sociálních aspektů jako přidávání přátel, komunikace s nimi, zakládání privátních skupin více uživatelů s výběrem podniků pomocí hlasování, vyjádření účasti či přítomnosti během určité doby a další interakce s ostatními uživateli. V různých zněních se opakovala i možnost digitálních odměn v rámci aplikace, jednorázové i dlouhodobé úkoly s postupem, úroveň uživatelského účtu, sbírání odznaků na profil uživatele (respondent jako příklad uvedl aplikaci Strava\footnote{Dostupné z: \href{https://www.strava.com/}{strava.com}}, sloužící pro měření a~sdílení sportovních výkonů, kde jsou podobné výzvy a po jejich splnění nebo účasti je trvale vystaven příslušný odznak v dedikované sekci na uživatelském profilu). Uvedené nápady na rozšíření vhodně popisuje termín gamifikace \cite{gamification}, tedy herní prvky mimo kontext her. Ty se využívají pro zlepšení účasti v aktivitě a jako motivace jedinců se zapojit.
+
+Velkým tématem byl i způsob financování aplikace, tedy měsíční předplatné. Všichni byli dobře obeznámeni, jak takový model funguje, a alespoň jednou provedli transakci pro aktivaci obdobného předplatného. V zásadě ho nehodnotili negativně, pokud provedení nebude příliš komplikované a netransparentní. Odkazovali na předplatné, které lze platit pouze trvalým příkazem nebo inkasem (finanční prostředky jsou strhávány z účtu na žádost věřitele, tedy provozovatele služby). Nejdůležitější pro ně byla dlouhodobá nezávaznost a~možnost zrušení nevyžadující podnikat kroky navíc. Při splnění těchto podmínek si 10~respondentů z celkového počtu 14 dokáže představit zaplatit za možnost využívat kupóny, pokud by jich byl k dispozici dostatečný počet. 
+
+Mezi dotazovanými byl i člen univerzitního klubu jedné z vysokých škol v Brně, který měl již několikrát zodpovědnost za organizaci a především medializaci studentských akcí. Byl tak schopen poskytnout informace, co vše taková činnost obnáší, ale na první pohled nemusí být zjevné. Jako jediný způsob digitální propagace, kterou tento respondent využívá a zná, byly sociální sítě, kde se vytvoří příspěvek uvádějící událost. Následně respondent žádal další uživatele o sdílení příspěvku, případně propagování události na svém profilu, aby tak rozšířil mediální dosah. Přišel proto s návrhem přidání seznamu nadcházejících akcí, které se konají v cílové lokaci, jako stálou částí obsahu aplikace. Mezi nejnutnější údaje, které musí být možné zobrazit, uvedl datum a čas konání, adresu, kontaktní údaje, obecné informace, vše pokud možno s podporou základního formátování. Dále by uvítal možnost přidání motivačního obrázku a způsobu, jak by uživatelé vyjádřili zájem o danou událost.
+
+\subsection{Poznatky z rozhovorů s reprezentanty podniků}
+
+Najít reprezentanty podniků ochotné si vyhradit čas pro rozhovor bylo znatelně náročnější. Přínosné poznatky se podařilo získat celkem od pěti lidí, ze kterých tři pracovali jako obsluha a zbylí byli majitelé s přímou zkušeností s obsluhou zákazníků. Především majitelé byli hodně skeptičtí, nejevili na začátku velký zájem a hledali v konceptu nějaké skryté motivy, co by pro ně byly nevýhodné. Když se ale uvedli konkrétní problémy, kterým potenciálně mohou čelit jako nerostoucí klientela, problémy s konkurencí v okolí a~překlenutí špatného období, povaha konverzace se pro ně změnila ze snahy prodat hotovou věc na zájem o pochopení jejich potřeb a přizpůsobení se jim.
+
+Ani jeden z podniků neměl žádnou nebo kladnou zkušenost s placenými reklamami na sociálních sítích. Nebylo možné spojit, kolik lidí reklama doopravdy motivovala k uskutečnění návštěvy. Hlavní statistika, kterou mohli využít, byl měsíční zisk a ten se jevil bez nezanedbatelného rozdílu mezi měsíci před vystavením reklamy a během jejího vystavení. Při využití aplikace jim z finančního hlediska přišla ztráta části z celkové výše útraty jako akceptovatelná, především pokud se zákazník dostaví na základě jejich speciální nabídky. Velký úspěch mělo zdůraznění, že pokud aplikace selže v přivedení nových zákazníků, tak majitelé aktivně nevynaloží žádné finanční prostředky. 
+
+Dva z těchto pěti podniků neměly vlastní webové stránky a spoléhali na přidání lokace na mapovém portálu Google Maps nebo Mapy.com. Takový profil měly zřízený všechny podniky i s uvedenou otevírací dobou. Oba respondenti z těchto podniků jej vnímají  jako úplné minimum, které je potřeba mít.
+
+Respondenti nejvíce zdůrazňovali způsob přijímání kupónů, aby co nejméně narušoval chod běžné směny, na který je obsluha zvyklá. Skenování QR kódu či čárového kódu pomocí fotoaparátu telefonu nebo zákazník diktující kód kupónu obsluze by byly přítěží a~nejedná se tedy o uspokojivé řešení ověřování platnosti kupónů. Ideální způsob prokázání použitelnosti kupónu by neměl vyžadovat žádnou elektroniku ze strany obsluhy. Měl by být tedy ověřitelný čistě na základě informací v uživatelském rozhraní na obrazovce telefonu zákazníka.
+
+Všechny rozhovory byly zakončeny otázkou, zda by si z pohledu majitele respondenti dokázali představit vypsat kupón a zajistit možnost jeho uplatnění. Všichni vyjádřili nezávazný souhlas. Přestože neviděli podobu výsledné aplikace, s ohledem na finanční nenáročnost zapojení do aplikace považují počet uživatelů za méně významný faktor. Z pohledu obsluhy neviděli v zapojení problém, pokud bude dobře zvládnut systém ověřování platnosti kupónů.      
+
+\subsection{Vyhodnocení}
+
+Obě dotazované skupiny hodnotily koncept spíše pozitivně. Více osobní přístup vedl k~očekávanému lepšímu pochopení obou stran, kterého by bylo obtížné dosáhnout dotazníkem. Vyšší kvalita získaných informací tak kompenzovala jejich nižší kvantitu, nejsou však vhodné na statistické měření. 
+
+Návrhy skupiny uživatelů na přidání sociálních aspektů nebyly shledány jako vhodné rozšíření. Rozhodnutí bylo učiněno z důvodu složitosti a rozsahu implementace pro podporu takových funkcí a také faktu, že již existují adekvátní aplikace k tomu určené. Naopak sekce událostí s nadcházejícími akcemi v okolí je ideální způsob, jak rozšířit obsah aplikace, a to hlavně pro uživatele, co nemají zakoupené předplatné.
+
+Negativní zkušenost podniků s reklamami respondenty naštěstí neodradila, spíše pomohla i při počáteční podezíravosti. Lze usuzovat, že podniky, které jsou spokojené se svým aktuálním způsobem inzerce, nebudou mít až takovou motivaci dát šanci něčemu novému, co není ještě dostatečně prověřeno na trhu. Obecně je patrné, že aplikace jako produkt nabývá na atraktivitě v momentu, kdy jej používá  konkurence. 
+
+S jistotou bude nutné vyhovět reprezentantům v metodě používané pro ověření platnosti kupónů obsluhou. V praxi bude jednodušší a méně rušivé, když provede ověření člověk než systém, a to i přes potenciální nárůst chybovosti způsobené lidským faktorem. Do osobní interakce dvou osob by se navíc vložila zbytečná závislost na programu. To vše, s ohledem na zmenšení rozsahu implementace a nároků na testování, vedlo k rozhodnutí upustit od způsobů uvedených v prvním konceptu.
+
+Absence webových stránek dedikované podnikům by se také měla adresovat. Často nebyly zřízeny z důvodu finančních nákladů na vytvoření a následnou údržbu. Zároveň krátké popisky na mapových portálech nebo sociálních sítích nebyly vhodné na uvedení všech informací a podniky je tak neměly kam umístit. Bylo by ideální, pokud by tuto potřebu aplikace dokázala adresovat. Nelze uvažovat o kompletní náhradě, není možné nabídnout ani z daleka takovou úroveň přizpůsobitelnosti jako webové stránky, ale větší než aktuálně používané způsoby již ano.
+
+\section{Změny na původním konceptu}
+\label{concept_final}
+Na základě analýzy potřeb reprezentantů podniků bude kladena větší pozornost sekci s informacemi o podniku, aby obsahovala mimo dalších položek i nápojový a jídelní lístek atd. Pokud podniky mají webové stránky, popřípadě jiné přidružené zdroje dostupné přes webovou adresu, měla by být zajištěna možnost jejich přímého otevření ve výchozím prohlížeči na zařízení uživatele. 
+
+V aplikaci se vyhradí samostatná část pro nadcházející události. Všechny budou v seznamu, každá reprezentovaná kartou s nejdůležitějšími informacemi jako název, počet lidí, co vyjádřili zájem, místo a čas konání. Seznam by sloužil jako přehled a rozcestník, při poklepání by se otevřel detail události. Ten bude vizuálně velmi podobný tomu pro podniky, protože obsahově mají hodně společného a ulehčí to zachování jednotného vizuálního stylu aplikace.
+
+Systém uplatnění kupónu, přesněji následného ověření obsluhou, vyžaduje úplnou změnu. Pro plnou identifikace i určení platnosti stačí obsluze vidět tři informace: název kupónu, nejzazší datum platnosti a název podniku, pro který je vypsán. Pro ověření, zda konkrétní zákazník má nárok na jeho uplatnění, by teoreticky stačila jedna atomická informace, vyjadřující jestli byl kupón použit v aplikaci, protože to podléhá ověření na straně serveru. Není tak ale zajištěna prevence proti opakovanému použití jedním uživatelem při dvou nebo více návštěvách podniku. Nastavením lhůty po jakou lze detail kupónu zobrazit od jeho použití by se zabránilo opakovanému použití jedné, avšak  ne více osob (skupina dvou a více lidí u~stejného stolu ukáže stejný kupón vícekrát než jednou v krátkém časovém rozestupu). Jako vhodnější se tak jeví použití časové známky, kdy byl kupón uplatněn, s předpokladem, že je malá pravděpodobnost, aby se sešli dva lidé na stejném místě ve stejnou dobu a oba měli na vteřinu stejnou časovou známku. Pro kreativnější zákazníky s minimálními technickými dovednostmi však nebude příliš komplikované pořídit snímek obrazovky, který následně graficky upraví, aby změnili časovou známku. Tím končí výčet možných zneužití, co lze jednoduše provést, a opět na něj existuje řešení. Tím je přidání dynamického prvku, který na snímcích obrazovky bude statický, čímž se prokáže falšování kupónu. Stejný způsobem tento problém řeší například aplikace Jízdní Řády IDOS\footnote{Dostupné z: \href{https://play.google.com/store/apps/details?id=cz.mafra.jizdnirady}{play.google.com/store/apps/details?id=cz.mafra.jizdnirady}}, kde text v detailu zakoupené jízdenky v pravidelném intervalu cyklí mezi čtyřmi různými barvami. Další příkladem je Aplikace Alive App\footnote{Dostupné z: \href{https://www.aliveapp.net}{aliveapp.net}}, sloužící jako digitální nosič průkazu ISIC, ve které se nad náhledem průkazu opakovaně zobrazuje a následně mizí vodoznak s holografickým efektem. V náhledu kupónu tedy bude místo časové známky uveden čas uplynulý od použití daného kupónu, který se aktualizuje každou sekundu.
+
+\section{Grafický prototyp}
+
+S využitím programu Figma byl vytvořen grafický prototyp pro hlavní části uživatelského rozhraní, tedy mapy, karty s podnikem, jeho detail, seznam událostí a opět jejich detail. Co naopak navrženo nebylo, je kupříkladu sekce s profilem kvůli obtížnosti předvídat její potřebný obsah. U některých informací, například vzdálenosti v kartě podniku, se jedná pouze o teoretickou položku. Je uvedena pro potřeby ukázky rozložení elementů a jejich stylizaci, ale v implementaci může být nahrazena jinou informací. Totéž platí i pro tlačítka pro manipulaci s mapou na stejném obrázku.
+
+\subsection{Mapa a podniky}
+
+Podniky jsou reprezentovány symbolem na mapě v místě jejich geografické polohy (viz~obrázky \ref{fig:figma_map_light} a \ref{fig:figma_preview_light}). Vizuální podoba je inspirovaná připínáčkem zabodnutým pod úhlem do fyzické mapy a barva vyjadřuje stav podniku (šedá je pro podniky, co mají zavřeno, zelená pro aktuálně otevřené a zlatá pro podniky s vypsaným kupónem). V horní části obrazovky je umístěno vstupní pole pro vyhledávání místa na mapě prostřednictvím adresy. Stejný vizuální styl sdílí i tlačítka pro manipulaci s mapou zarovnané k pravému okraji obrazovky, které jsou řazeny vertikálně od horní i spodní strany.
+
+Při kliknutí na symbol pro podnik se mapa posune tak, aby byl vystředěn a ze spodní části obrazovky se vysune karta podniku překrývající část mapy. Na ní jsou uvedeny jen ty nejdůležitější údaje, včetně případného vypsaného kupónu. Pokud na základě těchto informací podnik uživatele zaujme, může opětovným kliknutím na kartu otevřít jeho stránku (viz obrázek \ref{fig:figma_detail_light}). Zde jsou již uvedeny veškeré informace. Pokud informace přesahují viditelnou část, stránka umožňuje vertikální posun nahoru a dolů. Kupón reprezentuje stejný prvek na kartě i stránce podniku a jeho vzhled byl inspirován pouťovými lístky, které od sebe lze oddělit odtržením v místě perforování.
+
+
+\begin{figure}[H]
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_light_map.png}
+\caption{Sekce mapy v~grafickém prototypu.}
+    \label{fig:figma_map_light}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_light_preview.png}
+\caption{Sekce mapy v~grafickém prototypu po kliknutí na ukazatel na mapě.}
+    \label{fig:figma_preview_light}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_light_detail.png}
+\caption{Stránka podniku v~grafickém prototypu.}
+    \label{fig:figma_detail_light}
+\end{minipage}%
+\end{figure}
+
+
+\subsection{Události}
+
+Každá nadcházející událost je reprezentována obdélníkovou kartou (viz obrázek \ref{fig:figma_udalosti_list}), který plní stejný účel jako karta podniku na mapě, tedy vyjadřuje nejnutnější informace bez přechodu na jinou stránku. Jako podklad je místo barevného pozadí použita motivační fotografie zvolená pro událost. Čitelnost je zaručena lineárním gradientem z částečně průhledné černé barvy do zcela průhledné barvy a kontrastním světlým textem. Každá karta má dva gradienty, první začíná jako částečně průhledný na horním okraji a stává se zcela průhledný přibližně v první třetině výšky karty od horního okraje. Druhý je identický, ale~umístěný zrcadlově s počátkem na spodním okraji. Text je tak čitelný nehledě na světlost podkladového obrázku, dokonce i při použití čistě bílé barvy podkladu.
+
+Stránka pro konkrétní událost (viditelná na obrázku \ref{fig:figma_udalosti_detail}) je velmi podobná stránce podniku (viditelná na obrázku \ref{fig:figma_detail_light}). V pravém horním rohu textové oblasti pod obrázkem je obrys hvězdy a jejím stisknutím uživatel vyjádří svůj zájem nebo potenciální účast. U~takových událostí je hvězda vyplněná primární barvou, což je možné vidět na druhé kartě v seznamu na obrázku \ref{fig:figma_udalosti_list}.
+    
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_udalosti_list.png}
+\caption{Sekce událostí v~grafickém prototypu.}
+    \label{fig:figma_udalosti_list}
+\end{minipage}%
+\hspace{2mm}
+\centering
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_udalosti_detail.png}
+\caption{Stránka pro konkrétní událost v grafickém prototypu.}
+    \label{fig:figma_udalosti_detail}
+\end{minipage}%
+\end{figure}
+
+\subsection{Barevný motiv}
+
+Motiv následuje designový systém Material Design 3 pro označení rolí jednotlivých barev v uživatelském rozhraní, který jich rozlišuje celkem 26\footnote{Dostupné z: \href{https://m3.material.io/styles/color/roles}{m3.material.io/styles/color/roles}}. Světle šedá použitá jako pozadí na stránce události (viz obrázek \ref{fig:figma_udalosti_detail}) je barvou pro povrch, tedy Surface. Světlejší odstín navigačního panelu na dolní straně stejné stránky je dle specifikace Surface Container. Odstín zlaté použitý na nadpisy sekcí v informacích o události, zvýraznění vybrané sekce v navigačním panelu, jako pozadí kupónu a symbolu na mapě (viz obrázek \ref{fig:figma_preview_light}) je barvou primární, tedy Primary. V uživatelském rozhraní se používá pro zvýšení důrazu na daný element.
+
+Dle statistiky\footnote{Dostupné z: \href{https://email.uplers.com/infographics/dark-mode-in-emails/}{email.uplers.com/infographics/dark-mode-in-emails}} o uživatelské preferenci tmavého a světlého režimu více než 80\% z dotazovaných upřednostňuje ten tmavý. Byla proto vytvořena i tmavá varianta prototypu viditelná na obrázcích \ref{figma_dark_preview}, \ref{fig:figma_dark_detail} a \ref{fig:figma_dark_udalosti}. Odstíny světle šedé nahradila tmavě šedá, téměř černá barva, primární barva zůstala beze změny. Karty v seznamu událostí zůstávají jako jediné prvky barevně stejné v obou režimech.
+
+
+\begin{figure}[H]
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_dark_preview.png}
+\caption{Sekce mapy v~grafickém prototypu po kliknutí na ukazatel na mapě ve tmavém režimu.}
+    \label{figma_dark_preview}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_dark_detail.png}
+\caption{Stránka podniku v grafickém prototypu ve tmavém režimu.}
+    \label{fig:figma_dark_detail}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/figma_dark_udalosti.png}
+\caption{Sekce událostí v~grafickém prototypu ve tmavém režimu.}
+    \label{fig:figma_dark_udalosti}
+\end{minipage}%
+\end{figure}
+
+\subsection{Kompenzace chybějících dat}
+    
+Kvůli povaze aplikace nelze zaručit, že všechny podniky budou mít zadané veškeré informace. Pokud by se s tímto faktem nepočítalo při tvorbě uživatelského rozhraní, uživatel by neměl způsob, jak určit, zda informace chybí z důvodu jejich nevyplnění, kvůli technické chybě nebo problémům s internetovým připojením. Na snímku \ref{fig:figma_dark_detail} je stránka pro fiktivní podnik s běžně dostupnými údaji z mapových portálů, tedy názvem, polohou, adresou a~provozní dobou. Místo fotky podniku je pouze šedé pozadí se zprávou oznamující uživateli, že žádná fotografie ještě nebyla pro podnik přidána. Pokud by nebyla uvedená ani pracovní doba, symbol na mapě by byl šedý a v kartě podniku (viz obrázek \ref{figma_dark_preview} v poli \clqq Provozní doba dnes\crqq\ by časové rozmezí nahrazoval text \clqq Neuvedeno\crqq. V seznamu událostí také nelze zaručit, že vždy bude uvedena alespoň jedna nadcházející událost, zejména při menším počtu uživatelů na začátku po zveřejnění aplikace. Jako poslední položka v seznamu je proto text informující uživatele, že aktuálně nejsou žádné jiné události. Toto oznámení je viditelné na obrázku \ref{fig:figma_dark_udalosti}.
+
+
+\chapter{Implementace}
+\label{chapter:implementace}
+Kapitola se zabývá architekturou a návrhovými vzory použitými při implementaci klienta i~jeho serveru. Přibližuje souborovou strukturu, designová rozhodnutí a klíčové části kódu. Dále uvádí konkrétní řešení vybraných problémů a obsahuje snímky uživatelského rozhraní aplikace. 
+
+\section{Architektura}
+
+Jedná se o vícevrstvou architekturu typu Klient--Server \cite{client-server}, ve které je klientský program zodpovědný za zobrazení dat získaných z odpovědí serveru na jeho dotazy. Jinými slovy strana serveru přijímá tyto příchozí dotazy a poskytuje na ně odpovědi, často na základně dat uložených v databázi. Komunikace mezi nimi probíhá skrze rozhraní typu REST API, takže je bezstavová a požadavky na sobě nejsou nijak závislé.
+
+\subsection{Server}
+
+Framework Laravel je přizpůsoben pro třívrstvou architekturu typu Model–view–controller (dále jen MVC) \cite{mvc}. Model reprezentuje strukturu dat a operace nad nimi. View je běžně zodpovědné za prezentování dat uživateli, v Laravelu se za tím účelem používá template engine Blade, jehož výsledkem je HTML soubor. Při jeho použití je odpovědí na dotaz celý tento soubor a ten se následně vykreslí v internetovém prohlížeči, který je v tomto případě klient. Jelikož ale klient v uvedené architektuře přijímá data jako API odpovědi, view se v~jeho pravé podobě na straně serveru nevyskytuje. Controller zodpovídá za provedení akcí vyvolaných požadavkem na server. Využívá operací modelu pro získání a modifikace dat, které případně předává klientovi v náležitém datovém formátu. Při přijetí požadavku na server jej MVC framework směřuje (dispatch) na příslušnou metodu controlleru podle URL koncového bodu v požadavku.
+
+Základní funkcionalita Laravelu byla rozšířena o následující externí balíčky zajištující potřeby aplikace. K jejich instalaci se využívá příkazu \texttt{composer require [název balíčku]}. Výčet balíčku je:
+\begin{itemize}
+    \item \textbf{Laravel Eloquent Spatial}\footnote{Dostupné z: \href{https://github.com/matanyadaev/laravel-eloquent-spatial}{github.com/matanyadaev/laravel-eloquent-spatial}} -- Umožňuje efektivní způsob práce s prostorovými daty s využitím nativních schopností databázového systému.
+    \item \textbf{Laravel Sanctum}\footnote{Dostupné z: \href{https://laravel.com/docs/13.x/sanctum}{laravel.com/docs/13.x/sanctum}} -- Oficiální balíček pro přidání autentizačního systému na základě tokenů, které s jeho použitím lze i generovat.
+\end{itemize}
+
+\subsubsection{Model a databáze}
+
+Na ukládání informací byl vybrán relační databázový systém MySQL\footnote{Dostupné z: \href{https://www.mysql.com/}{mysql.com}}, který nativně podporuje prostorové datové typy a operace nad nimi. Ty jsou potřebné pro efektivní ukládání geografických souřadnic podniků a jejich filtrování na základě polohy. Jako databázový server bylo použito MariaDB\footnote{Dostupné z: \href{https://mariadb.org/}{mariadb.org}}, ke kterému se Laravel připojuje pomocí přístupových údajů uložených v konfiguračním souboru .env. 
+\begin{sloppypar}
+Pro práci s databází slouží objektově-relační mapování (dále jen ORM) s názvem Eloquent\footnote{Dostupné z: \href{https://laravel.com/docs/13.x/eloquent}{laravel.com/docs/13.x/eloquent}}. Každá databázová tabulka je v tomto systému reprezentována příslušným modelem, což je třída v jazyce PHP. Definuje modifikovatelné atributy, automatické konverze datových typů, pravidla pro skrytí údajů a vztahy s ostatními modely, ale také dovoluje vytvoření nových atributů, které neexistují v databázi. Kromě toho umožňuje i definovat Query Scopes sloužící jako části SQL dotazů, které lze opakovaně používat a kombinovat do komplexních dotazů. Slouží tak jako rozhraní pro přístup k databázi v ostatních částech kódu, nejčastěji controlleru. 
+\end{sloppypar}
+K definici struktury databáze jsou použity migrační soubory. Každý z těchto souborů má v názvu obsaženou časovou známku určující čas jeho vytvoření, která slouží pro určení jejich vzájemného pořadí. Při migraci databáze se postupně volají od nejstarších po nejnovější. Vzniká tak verzovací systém ulehčující sdílení jednotného schématu databáze napříč týmem. Na naplnění databáze testovacími nebo inicializačními daty jsou určené seedovací soubory (Seeders). Kromě manuálního zadávání takových dat lze použít tovární metody definující množinu hodnot pro každý atribut, ze kterých se náhodně vybírá při instancování. Je tak možné jednoduše zaplnit databázi velkým množstvím záznamů pro testovací účely. Migrování databáze a zaplnění daty se dělá pomocí příkazu \texttt{php artisan migrate:fresh {-}{-}seed}.
+
+\subsection{Klient}
+
+Flutter nevynucuje žádnou strukturu zdrojových kódu ani návrhové vzory, což ale není slabou stránkou, spíše naopak. Zdrojové kódy v implementaci jsou organizované podle strukturování Feature-first, tedy do adresářů jednotlivých funkcionalit jako například mapa, sekce událostí nebo podnik. Tato složka je dále rozdělena na část prezentační, která obsahuje veškeré komponenty uživatelského rozhraní, a část datovou, kde jsou umístěny modely, service a notifier třídy. Je tak zajištěna větší přehlednost oproti alternativnímu přístupu Layer-first, při kterém se všechny soubory jednoho typu nacházejí v jedné složce, nehledě na to, jaké funkcionality se týkají.
+
+Pro architekturu byl zvolen návrhový vzor Model-view-intent (dále jen MVI) \cite{mvi}, který je relativně novou, ale adekvátní možností při vývoji reaktivních rozhraní. Podobá se již představenému vzoru MVC a napomáhá separovat business logiku od uživatelského rozhraní. Zásadní rozdíl je však vynucená jednosměrnost toku dat u MVI, viditelná na diagramu na obrázku \ref{fig:mvi}. Vzor se sestává celkově ze čtyř komponent. Model je neměnná reprezentace stavu aplikace a obsahuje všechny informace potřebné k vykreslení view. To je zodpovědné za prezentování aktuálního stavu uživateli prostřednictvím grafického rozhraní. Jeho součástí jsou i interaktivní prvky (například tlačítko), u kterých je definováno, jaký intent (například přidání položky do nákupního košíku) má interakce vyvolat. Poslední komponentou je processor, jenž přijímá intent, zpracuje jej a následně vytváří nový stav. Implementuje business logiku a provádí případné dotazy na server. Cyklus toku dat tedy začíná uživatelskou interakcí prostřednictvím view a pokračuje přes komponenty v~následujícím pořadí: intent, processor, model a končí vykreslením view pro nový stav.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{obrazky-figures/mvi.pdf}
+    \caption{Diagram cyklu návrhového vzoru MVI.}
+    \label{fig:mvi}
+\end{figure}
+
+Návrhový vzor MVI byl implementován za pomoci balíčku Riverpod pro Flutter\footnote{Dostupné z: \href{https://riverpod.dev/}{riverpod.dev}}. Jedná se o reaktivní framework pro správu mezipaměti a vazbu dat, který nahrazuje manuální správu stavů. Ulehčuje práci s asynchronním kódem, zpracování chyb, škálovatelnost kódu i oddělení business logiky od uživatelského rozhraní. Zdrojový kód se převážně skládá ze čtyř druhů komponent: model, service, notifier a presentation, všechny jsou ale napsané v~programovacím jazyce Dart. První tři jmenované druhy jsou rozlišeny stejnojmennou příponou jména souboru a nacházejí se vždy v adresáři s názvem data v rámci dané funkcionality. Presentation komponenty nemají žádnou příponu v názvu tříd nebo souborů, místo toho jsou umístěny vždy v adresáři presentation.
+
+Kromě frameworku Riverpod se v projektu využívá dalších externích balíčků pro Flutter potřebných pro implementaci všech funkcionalit aplikace. Na jejich instalaci slouží příkaz \texttt{flutter pub add [název balíčku]}. Výčet všech balíčků je následující:
+
+\begin{itemize}
+    \item \textbf{Flutter Map}\footnote{Dostupné z: \href{https://docs.fleaflet.dev/}{docs.fleaflet.dev}} -- Nejpoužívanější open-source mapový klient, který jako poskytovatele mapových dat podporuje jakékoliv servery se statickými rasterovými dlaždicemi. Balíček funguje na všech platformách a rozšiřuje vestavěnou sadu widgetů o \mbox{FlutterMap} a s tím související widgety.
+    \item \textbf{Flutter Map Animations}\footnote{Dostupné z: \href{https://pub.dev/packages/flutter\_map\_animations}{pub.dev/packages/flutter\_map\_animations}} -- Rozšíření předchozího balíčku přidávající podporu pro animovaný pohyb kamery a animace symbolů na mapě, s možností konfigurovat animační křivku a dobu jejího trvání.
+    \item \textbf{latlong2}\footnote{Dostupné z: \href{https://pub.dev/packages/latlong2}{pub.dev/packages/latlong2}} -- Minimalistická knihovna přidávající datový typ pro uložení zeměpisné šířky a délky, dále umožňuje operace nad těmito daty.
+    \item \textbf{Flutter Secure Storage}\footnote{Dostupné z: \href{https://pub.dev/packages/flutter\_secure\_storage}{pub.dev/packages/flutter\_secure\_storage}} -- Poskytuje bezpečné uložení a přístup k datům nativním způsobem dle platformy. Na iOS využívá Keychain a Encrypted Shared Preference na Android.
+    \item \textbf{Flutter Markdown}\footnote{Dostupné z: \href{https://pub.dev/packages/flutter\_markdown}{pub.dev/packages/flutter\_markdown}} -- Vykreslování textu ve formátu Markdown s možností definovat vlastní styl každého syntaktického elementu.
+    \item \textbf{Pay}\footnote{Dostupné z: \href{https://pub.dev/packages/pay}{pub.dev/packages/pay}} -- Balíček vydaný společností Google přidávající možnosti platby.
+    \item \textbf{http}\footnote{Dostupné z: \href{https://pub.dev/packages/http}{pub.dev/packages/http}} -- Knihovna pro jednoduchou práci s HTTP požadavky.
+    \item \textbf{URL Launcher}\footnote{Dostupné z: \href{https://pub.dev/packages/url\_launcher}{pub.dev/packages/url\_launcher}} -- Knihovna umožňující otevření URL odkazu ve výchozím internetovém prohlížeči, popřípadě telefonního čísla v příslušné aplikaci.
+    \item \textbf{intl}\footnote{Dostupné z: \href{https://pub.dev/packages/intl}{pub.dev/packages/intl}} -- Knihovna pro podporu mezinárodních standardů a lokalizace, který je v~aplikaci využíván pro formátování data a času.
+    \item \textbf{flutter\_svg}\footnote{Dostupné z: \href{https://pub.dev/packages/flutter\_svg}{pub.dev/packages/flutter\_svg}} -- Knihovna pro načítání obrázků ve formátu svg.
+    \item \textbf{geolocator}\footnote{Dostupné z: \href{https://pub.dev/packages/geolocator}{pub.dev/packages/geolocator}} -- Knihovna pro získání aktuální geografické polohy zařízení.
+\end{itemize}    
+
+\subsubsection{Model}
+\label{model}
+Jedná se o třídu sloužící k vnitřní reprezentaci dat získaných ze serveru, která může být použita jako aktuální stav aplikace nebo alespoň jeho atribut. Kromě samotného uložení dat také definuje konstruktor pro inicializaci objektu, pomocné funkce pro manipulaci, tovární metodu pro deserializaci příchozích dat ze serveru, tedy z formátu JSON, a vytvoření objektu se získanými hodnotami. Tyto metody jsou vždy pojmenované \texttt{fromJson}. 
+
+Stejně jako tomu je v architektuře MVI, tak i modely používané ve Riverpodu by měly být imutabilní, tedy po inicializaci neměnné. Důvodem je zajištění neměnitelnosti mezi asynchronními nebo paralelními operacemi a porovnávání modelů na základě hodnot namísto referencí. V kódu je to realizováno deklarováním všech proměnných jako konstantních pomocí klíčového slova \texttt{final} a metodou \texttt{copyWith}. Ta má nepovinné parametry a slouží k vytvoření nové instance podle dat z aktuální instance. Pokud je nepovinný parametr nastaven, bude použit v nové instanci a nahradí původní hodnotu. Tímto řešením je zajištěna práce s modelem, kdyby bylo třeba jej modifikovat.  
+
+
+\subsubsection{Service}
+Tyto třídy zprostředkovávají aplikaci přístup k externím zdrojům, přičemž se nejčastěji jedná o síťové služby (API service), tedy komunikaci se serverem. Aby se předešlo duplicitě kódu a zajistila jednotná konfigurace, všechny tyto služby dědí ze třídy \texttt{BaseApiService} implementované v rámci jádra aplikace. Kromě jména domény nebo IP adresy serveru definuje i metody pro sestavení Uniform Resource Identifier, vytvoření hlavičky dotazu a~zpracování HTTP odpovědi.
+
+\subsubsection{Notifier}
+Notifier zastává v architektuře MVI roli procesoru. Třídy tohoto typu jsou implementovány s pomocí frameworku Riverpod. V rámci aplikace konkrétně dědí ze tříd \texttt{Notifier} a pro asynchronní přístup \texttt{AsyncNotifier}. Notifier má data uložená jako stav, který může být reprezentován již představeným modelem. Stav u asynchronní varianty indikuje, zda data ještě nejsou dostupná (\texttt{AsyncLoading}), či zda nastala chyba (\texttt{AsyncError}) nebo samotná data v případě jejich úspěšného získaní (\texttt{AsyncData}).
+
+Třídy notifier obsahují metody bez návratových hodnot, které vytváří nový stav reflektující změny zapříčiněné voláním dané metody. Často se v jejich těle pracuje s externími zdroji a musí tedy být označené klíčovým slovem \texttt{async}. Ty ale může obsahovat i třída dědící z běžné synchronní třídy \texttt{Notifier}. V případě takové implementace je možné měnit stav pouze z jedné instance modelu na instanci novou. 
+
+Metody a stav těchto tříd jsou dostupné v ostatních částech kódu prostřednictvím \mbox{Riverpod} komponenty \texttt{Provider}. Ta se stará o globální dostupnost a správu životního cyklu daného objektu. Pokud více prezenčních komponent referuje na stejný notifier skrze provider, jedná se o stejnou instanci, tedy i stav je tak mezi nimi konzistentní. Provider také počítá aktuální počet referencí a je možné skrze něj zajistit automatické uvolnění prostředků ve chvíli, kdy počet klesne na nula. Učiní tak vždy, když je referován provider pro notifier, který ještě nebyl instancován. Počáteční stav nastavuje metoda build definovanou v příslušné třídě pro notifier.
+
+
+\subsubsection{Presentation}
+Komponenty této vrstvy jsou zodpovědné za prezentování stavu a poskytování rozhraní pro interakce uživatele s aplikací. Implementace následuje reaktivní princip architektury MVI. Propojení rozhraní se změnami stavu je realizováno pomocí návrhového vzoru pozorovatel (Observer). Widgety, které takto odebírají data ze stavu, musí dědit ze třídy \texttt{ConsumerWidget}, který je součástí frameworku Riverpod. Pro přístupu k těmto datům ze stavu slouží referenční parametr \texttt{WidgetRef} a to buď jednorázově přes \texttt{read}, nebo opakovaně přes \texttt{watch}. Při použití \texttt{watch} každá změna sledovaného stavu zapříčiní překreslení rozhraní.
+
+Widgety jsou uspořádány ve stromové struktuře a náleží nějaké obrazovce. Pokud uživatel odejde z této obrazovky, Flutter ukončí životní cyklus všech widgetů této obrazovky, aby šetřil výkon a paměť. Při tomto ukončení je i odhlášen případný odběr provideru a~sníží se jeho počet referencí.
+
+
+
+\section{Řešení konkrétních problémů}
+Sekce je věnována konkrétním problému při implementaci, jejich vysvětlení a implementace řešení. Části sekce zabývající se problémy v uživatelském rozhraní jsou doplněny ukázkou konečného výsledku řešení. 
+
+
+\subsection{Autentizace uživatele}
+Pokud uživatel ještě není přihlášený, je v aplikaci sekce profil nahrazena formulářem pro vyplnění emailové adresy a hesla. Ty se po stisknutí tlačítka pro odeslání zašlou na server, kde je framework Laravel zpracuje. Údaje v požadavku nejsou šifrované, protože pro produkční nasazení bude použit server s platným certifikátem SSL. Díky němu lze použít protokol HTTPS pro bezpečný přenos dat.
+
+Na straně serveru dojde k porovnání těchto údajů se záznamy v databázi, a pokud se potvrdí shoda, je pro daný uživatelský účet vygenerován přístupový token pomocí knihovny Laravel Sanctum. Ten se uloží do databáze a zašle zpět uživateli v odpovědi na dotaz. Token se na straně klienta uloží s použitím knihovny Flutter Secure Storage do perzistentního úložiště. Pro jejich zabezpečení a šifrování používá bezpečnostní mechanismy daného operačního systému. Třída \texttt{SecureStorageService} implementovaná v jádře aplikace slouží jako rozhraní pro práci s tímto uloženým tokenem.
+
+Jelikož je REST API bezstavové, tento token se posílá jako součást hlavičky v každém dotazu. Některé koncové body jsou zcela nedostupné, pokud dotaz neobsahuje platný autentizační token, jako například při využití kupónu. I koncové body, které jsou dostupné, mohou využívat tento token pro doplnění informací pro konkrétního uživatele. Takto funguje například požadavek na informace o podniku, který je dostupný i bez autentizace. Pokud ale je platný token v hlavičce, informace jsou rozšířeny o příznak určující, zda má uživatel podnik označený jako oblíbený.
+
+
+\subsection{Práce s časovými údaji}
+
+V aplikaci se pracuje s aktuálním časem při výpočtu doby uplynulé od uplatnění kupónu a~označení právě otevřených podniků na mapě. Lokální čas poskytovaný zařízením uživatele se ale nemusí shodovat s časem na serveru, ať už chybou synchronizace, nastavení nebo úmyslnou modifikací. Výsledkem by bylo zobrazení nepravdivých informací uživateli a~v~případě kupónu i obsluze. Tento problém řeší třída \texttt{ClockService} implementovaná v~jádře aplikace podle návrhového vzoru jedináček. Server v odpovědích na dotazy s časově závislými daty posílá i aktuální serverový čas. Ten je předán zmíněné třídě prostřednictvím metody \texttt{updateOffset}, která vypočítá rozdíl mezi lokálním a serverovým časem. Metoda \texttt{now} vrací aktuální lokální čas s připočítáním tohoto rozdílu, čímž provádí korekci a tento problém řeší. Jelikož nebyly použity žádné algoritmy pro synchronizaci času kompenzující délku odezvy serveru, i takto získaný čas bude s odchylkou, která je však zanedbatelná pro potřeby aplikace.
+
+\subsubsection{Vyhodnocení provozní doby podniku}
+Pokud je provozní doba nastavena pro podnik, je serverem zasílaná v odpovědích na příslušné dotazy. Záznam pro provozní dobu obsahuje číselné označení dne v týdnu, zda je ten den otevřeno, případně čas začátku a konce. Kvůli povaze podniků se předpokládá, že nebude neobvyklé, aby konec provozní doby byl následující den ráno. Model pro provozní dobu proto implementuje booleovskou metodu, jež určuje, zda je otevřeno během půlnoci, která je pravdivá, pokud je konec provozní doby před jejím začátkem.
+
+Aktuální stav podniku může tedy být \clqq Otevřeno\crqq, \clqq Zavřeno\crqq\ nebo \clqq Neuvedeno\crqq\, pokud neexistuje potřebný záznam pro rozhodnutí mezi prvními dvěma možnostmi. Pro výběr aktuálního a předcházejícího dne byl použit čas získaný prostřednictvím třídy \texttt{ClockService}. Na obrázku \ref{fig:time_diagram} je diagram, který znázorňuje postup při rozhodování o aktuálním stavu podniku. Podmínky dotazující se, zda je doba uvedena, jsou pravdivé v případě, že je dostupný záznam s provozní dobou pro daný den. Podmínky \clqq Je dnes otevřeno?\crqq\ nebo \clqq Bylo včera otevřeno?\crqq\ jsou pravdivé v případě, že daný den není volno (např. během víkendu). Začátek a konec v podmínkách se chápe jako počátek a konec provozní doby v daný den. Podmínka nejvíce vlevo dole je stejná jako ta na počátku, aby byl diagram menší a přehlednější. Stav je vyhodnocen jako \clqq Neuvedeno\crqq\ vždy, když není uveden záznam pro dnešní den, s výjimkou, kdy je otevřeno podle pracovní doby předchozího dne, která přesahuje do dalšího dne.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{obrazky-figures/time_diagram.pdf}
+    \caption{Rozhodovací diagram pro vyhodnocení aktuálního stavu podniku.}
+    \label{fig:time_diagram}
+\end{figure}
+
+\subsection{Mapa}
+K implementaci byly použity knihovny Flutter Map a Flutter Map Animations. Jako poskytovatele mapových dlaždic aplikace využívá OpenStreetMap\footnote{Dostupné z: \href{https://www.openstreetmap.org/}{openstreetmap.org}}, jehož služby jsou zdarma a~není vyžadován účet. Před oficiálním vydáním bude ale vhodnější použít jiných, placených poskytovatelů s vyšší kvalitou služeb, jako jsou Mapy.com nebo Google Maps. Eventuální přechod z~jednoho poskytovatele na druhého obnáší pouze změnu adresy poskytovatele a~případné přidání přístupových údajů, zbytek řeší knihovna Flutter Map.
+
+Widget pro mapu má svůj controller, který má na starost obsluhu kamery a zpracování uživatelských vstupu. Namísto výchozího byl použit controller z knihovny Flutter Map Animations, díky kterému je pohyb kamery na mapě plynulý a pro uživatele přirozený. Kvůli automatickému uvolnění prostředků by se smazal widget s mapou vždy, když by nebyl viditelný, a s ním i její controller. To by znamenalo navrácení kamery do výchozího místa po každém odchodu do jiné sekce v aplikaci. Hodnoty pro střed kamery, její přiblížení a rotace jsou proto ukládány při každé její změně do stavu příslušného notifieru. 
+
+Taková změna ale nastává v každém kroku animace, což může znamenat desítky či stovky takových aktualizací během jednoho posunu na mapě. Kromě zbytečného vytížení zdrojů zařízení uživatele mohou tyto aktualizace vyvolat nový požadavek na server, který by tak zbytečně zatěžovaly. Tento problém byl vyřešen použitím debounce metody \cite{debounce} implementované následujícím způsobem: po vyvolání požadavku o aktualizaci je spuštěn krátký časovač (v kódu nastaven na 300 milisekund) a po jeho uplynutí je provedena žádaná aktualizace. Pokud je ale před uplynutím tohoto času vyvolána další žádost, dojde ke zrušení té předchozí a resetu časovače. Aktualizace se tedy provede až po ustálení kamery na mapě a následného uplynutí časovače. Kromě procesu aktualizací tato metoda nijak neovlivňuje interakce uživatele s mapou. 
+
+Oddálením kamery na mapě se zvětšuje viditelná oblast, tedy i počet podniků na mapě. Od určitého stupně přiblížení je oblast příliš velká, aby se pro každý podnik zobrazoval individuální symbol. V implementaci je tato hraniční úroveň přiblížení 15 (nejvyšší možné přiblížení je 20 a nejmenší je 1), což odpovídá měřítku 1:15~000 vhodného k zobrazení kratší silnice\footnote{Dostupné z: \href{https://wiki.openstreetmap.org/wiki/Zoom\_levels}{wiki.openstreetmap.org/wiki/Zoom\_levels}}. Od přesáhnutí této hranice jsou na mapě symboly individuálních podniků nahrazeny indikátory s počtem podniků v dané oblasti. Počty podniků nejsou počítány na straně klienta, ale na serveru, kde jsou přepočítány jednorázově vždy při přidání nebo odebrání podniku z databáze. Pro výpočet může být použit libovolný shlukovací algoritmus.
+
+\subsubsection{Požadavky na server}
+Symboly podniků se na mapě zobrazují na základě dat získaných ze serveru při prvotním načtení a dalších následujících aktualizacích. Jelikož předávání seznamu všech podniků by bylo zbytečné a neefektivní, jsou součástí dotazu čtyři parametry pro hranice viditelné části mapy. Server podle nich filtruje pouze viditelné podniky, které vrací v odpovědi. S ohledem na časovač v metodě debounce a odezvu serveru je při menších posunech mapy znatelná prodleva před načtením nových podniků, které předtím byly mimo hranice viditelnosti. Při zasílání požadavku jsou hranice rozšířeny koeficientem, aby se načetla větší plocha, a další požadavek se zasílá, až pokud se nové hranice opět posunou mimo načtenou plochu. 
+ 
+Pro znázornění rozšíření hranic jsou uvedeny obrázky \ref{fig:map_1} a \ref{fig:map_2} (mapa na pozadí je získána z mapového portálu OpenStreetMap\footnote{Dostupné z: \href{https://www.openstreetmap.org/}{openstreetmap.org}}). Na prvním obrázku jsou hranice viditelné oblasti znázorněné modrou barvou. Kolem nich jsou hranice oblasti načtených podniků vyvedené červenou barvou, přičemž koeficient rozšíření oblasti je 1,5. K novému dotazu dojde až ve chvíli, kdy oblast vytyčená modrými hranicemi nepřekročí červené hranice, jak tomu je v druhém obrázku. Oblast načtených podniků se vystředí podle viditelné oblasti, tedy opět jak tomu bylo v prvním obrázku. 
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.40\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/map_1.png}
+\caption{Hranice viditelné části mapy a~načtená oblast rozšířená koeficientem.}
+    \label{fig:map_1}
+\end{minipage}%
+\hspace{2mm}
+\begin{minipage}[t]{.40\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/map_2.png}
+\caption{Hranice viditelné části mapy, po posunutí za hranice načtené oblasti (před její aktualizací).}
+    \label{fig:map_2}
+\end{minipage}%
+\end{figure}
+
+V grafickém prototypu byl na mapě stav podniku vyjádřen změnou barvy symbolu. To se během implementace prokázalo jako značně nepraktické z důvodu velkého počtu možných stavů (dělení podle aktuální otevírací doby, přítomnosti vypsaného kupónu a~označení podniku jako oblíbeného). Namísto toho je barvou vyjádřen pouze aktuální stav otevírací doby, tedy červená barva pro zavřené podniky, zelená pro otevřené a šedá pro ty, u nichž to nelze stanovit (viz obrázek \ref{fig:map_close}). U podniků, které má uživatel v seznamu oblíbených, je symbol hvězdy. Symbol pro kupón indikuje vypsanou speciální nabídku a~jeho barva rozlišuje dostupnost. Primární barvou jsou označeny ty, které jsou pro uživatele dostupné, a ostatní jsou vyvedeny šedou barvou.
+
+Modrá tečka na mapě představuje aktuální pozici uživatele, pokud je ji možné získat. Na obrázku \ref{fig:map_far} mapy je stupeň přiblížení kamery takový, že se namísto individuálních symbolů podniků zobrazují indikátory počtu podniků v dané oblasti.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/map_close.jpg}
+\caption{Na mapě jsou zobrazeny symboly pro podniky v různých stavech.}
+    \label{fig:map_close}
+\end{minipage}%
+\hspace{2mm}
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/map_far.jpg}
+\caption{Symboly se při oddálení mapy nahradí indikátory počtu podniků v dané oblasti.}
+    \label{fig:map_far}
+\end{minipage}%
+\end{figure}
+
+
+
+
+\subsection{Stránky podniků a událostí}
+Pro realizaci stránek podniků (viz obrázek \ref{fig:venue_top}) a událostí v aplikaci byly využity knihovny Flutter Markdown a URL Launcher. První z nich slouží ke zpracování textu s Markdown syntaxí a generuje podle něj widgety. Výchozí styl každého prvku lze upravit, aby vizuálně zapadal do aplikace. Je tak umožněno podnikům a pořadatelům oddělovat sekce popisku, přidávat nadpisy, výčty v bodech, tabulky (například pro nápojový lístek) a další. 
+
+Druhá knihovna byla použita k otevírání URL odkazů ve výchozím prohlížeči a vytáčení telefonního čísla v nativní aplikaci pro správu hovorů. Je tak vyhověno podnikům a~pořadatelům s vlastními webovými stránkami, kteří mohou shledávat jako přívětivější do popisku vložit pouze to nejnutnější a uvést URL odkaz svých stránek. Příslušná tlačítka pro otevření těchto externích zdrojů se nacházejí u spodního okraje stránky (viz obrázek \ref{fig:venue_bottom}), včetně poznámky s datem poslední modifikace informací o podniku. To může poskytnout uživateli představu o aktuálnosti informací.
+
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/venue_screen_top.jpg}
+\caption{Na stránce podniku v aplikaci jsou uvedeny základní informace.}
+    \label{fig:venue_top}
+\end{minipage}%
+\hspace{2mm}
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/venue_screen_bottom.jpg}
+\caption{Spodní část stránky podniku, kde se nachází externí zdroje.}
+    \label{fig:venue_bottom}
+\end{minipage}%
+\end{figure}
+
+
+\subsection{Kupóny a předplatné}
+
+Pro uplatnění nároku na kupón v aplikaci a jeho následné ověření obsluhou podniku slouží stejný widget. Ten byl implementován jako upravené dialogové okno s informacemi potřebnými pro jednoduchou identifikaci kupónu a jeho validaci. K jeho aktivaci slouží šedé tlačítko ve spodní části dialogu. Uživatel jej musí podržet po dobu 1,5 sekundy, tímto způsobem je ošetřena aktivace nedopatřením při náhodném stisknutí (viz obrázek \ref{fig:activating}). Po jeho aktivaci se tlačítko změní na zelený obdélník stejného tvaru s uplynulým časem od aktivace kupónu (viz obrázek \ref{fig:activated}). Čas ukazuje i řád sekund a pravidelně se aktualizuje, což splňuje požadavky na dynamický prvek, popsané v sekci \ref{concept_final}.
+
+Většinu kupónů bude možné aktivovat pouze platícím uživatelům. Premium lze zakoupit v sekci uživatelského profilu, kde se zobrazuje i aktuální stav účtu, tedy běžný nebo premium, popřípadě na kolik dní bude premium ještě platné (viz obrázek \ref{fig:profile}). Pro platby byla použita oficiální knihovna Pay, umožňující využít Google Pay na Android zařízeních a Apple Pay na iOS. Platební údaje se posílají ze serveru, díky čemu je lze kdykoliv upravovat. Stejně tak se posílá i cena předplatného, což může být použito při sezónních slevách pro všechny uživatele nebo i individuálně, například pro účty registrované pod emailem z~určité domény.
+
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/dialog_activating.jpg}
+\caption{Dialog, který slouží k uplatnění kupónu, s~částečně načtených tlačítkem pro aktivaci.}
+    \label{fig:activating}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/dialog_activated.jpg}
+\caption{Dialog, který slouží k uplatnění kupónu, 12~sekund po aktivaci.}
+    \label{fig:activated}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.32\linewidth}
+        \includegraphics[width=\linewidth]{obrazky-figures/profile.jpg}
+\caption{Sekce uživatelského profilu uvádí stav účtu s~možností zakoupit předplatné.}
+    \label{fig:profile}
+\end{minipage}%
+\end{figure}
+
+
+\chapter{Uživatelské měření}
+\label{chapter:user_verifitcation}
+Pro účely bylo vytvořeno několik fiktivních podniků a událostí, které byly dostupné v~aplikace při jejím předložení testovací skupině uživatel. Měření se účastnili jak osoby dotazované při analýze uživatelských potřeb, tak i lidé bez předchozím povědomí o aplikaci či konceptu. Těm bylo v krátkosti vysvětleno na jakém principu aplikace funguje. Pokud to situace umožnila, toto vysvětlení prováděla osoba, která se nepodílela na vývoji a neměla tedy nadstandardní znalosti o aplikaci. Takto se simuloval očekávaný způsob představení aplikace, tedy referencí od existujícího uživatele. 
+
+Všichni účastníci testování měli zadané stejné úkoly, a to zaregistrovat nový účet, zakoupit předplatné, zorientovat se na mapě, skrze ni se dostat na stránky libovolného podniku s~kupónem a aktivovat jej. Uživatelé byli podporování, aby si aplikaci prošli a nezaměřovali se pouze na splnění úkolů. Celkově skupiny tvořilo 11 uživatelů. Přehled jejich věku, pohlaví, studentského statusu a předchozí účasti v analýze je zanesen v tabulce \ref{demografie}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Charakteristika} & \textbf{Kategorie} & \textbf{Četnost} & \textbf{Podíl (\%)} \\ \midrule
+
+\multirow{2}{*}{Pohlaví}    
+& Ženy               & 3                      & 27,3                \\
+& Muži               & 8                      & 72,7                \\
+\midrule
+
+\multirow{2}{*}{Studentský status}     
+& Studující          & 7                      & 63,6                 \\
+& Pracující          & 4                      & 36,3                \\
+\midrule
+
+\multirow{2}{*}{Předchozí účast v analýze}   
+& Ano                & 6                      & 54,5                \\
+& Ne                 & 5                      & 45,5                \\
+\midrule
+
+\textbf{Věk}                
+& \multicolumn{3}{l}{Průměrný věk: 22,3 let} \\ \bottomrule
+
+\end{tabular}
+\caption{Demografická charakteristika uživatelů, kteří se podíleli na uživatelském měření.}
+\label{demografie}
+
+\end{table}
+
+Uživatelé po splnění nebo případném předčasném ukončení z jejich strany byli požádání o vyplnění krátkého dotazníku pro ohodnocení aplikace. Respondenti na škále od jedné do pěti značili, jak moc souhlasí s daným tvrzením, přičemž jedna byl úplný nesouhlas a pět úplný souhlas. Respondenti mohli dotazník vyplnit v papírové či online podobě. Výsledky získaných dat po vyhodnocení předkládá tabulka \ref{survey}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Otázka}}  & \textbf{Průměrné} \\ & \textbf{hodnocení} 
+\\ \midrule
+Respondent splnil všechny stanovené cíle & 5
+\\ \midrule
+Aplikace je intuitivní a ovládání působí přirozeně. & 4,5
+\\ \midrule
+Grafickým vzhledem působí dobře. & 4,2
+\\ \midrule
+Aplikaci bych jako uživatel dal/dala šanci. & 4,3
+\\ \midrule
+Aplikace by mi v minulosti pomohla při výběru podniku. & 4,6
+\\ \midrule
+Dokážu si představit koupit předplatné za rozumnou cenu. & 3,7
+\\ \midrule
+Aplikace je provedena podle očekávání na základě analýzy potřeb & \multirow{2}{*}{4,4} \\ 
+\textit{(pozn: pouze respondenti, co se účastnili analýzy potřeb)} & 
+\\ \bottomrule
+\end{tabular}
+\caption{Uživatelé značili v dotazníku míru souhlasu s danými výroky hodnocením 1-5, přičemž 1 znamenala úplný nesouhlas, 5 úplný souhlas.}
+\label{survey}
+\end{table}
+
+Všichni uživatelé z testovací skupiny splnili zadané úkoly. Většina hodnotila uživatelské rozhraní pozitivně. Kritika směřovala především ke grafickému řešení, nicméně podle uživatelů by tato nedostatečnost nebyla překážkou v používání aplikace. Nejmenší míra souhlasu (3,7 bodu) ze strany uživatelů byla zaznamenána u otázky ohledně koupě předplatného. Je však nutné vzít v úvahu, že charakter aplikace je spojený s nákupem alkoholických nápojů a neosloví tedy každého. Naopak uživatelé nejvíce souhlasili s výrokem, že by jim v minulosti byla aplikace nápomocna při hledání podniků. Zde průměrné hodnocení dosáhlo na 4,6 bodu. 
+
+
+
+
+\chapter{Závěr}
+\label{chapter:zever}
+Cílem práce bylo vytvoření mobilní aplikace, která představuje a inzeruje lokální podniky potenciálním zákazníkům. Uživatelé jsou k používání aplikace motivováni především kupóny na speciální akce a nabídky, kterými se podniky samy propagují. 
+
+Před implementací byly prozkoumány možné technologie a alternativní aplikace, na jejichž základě vznikl prvotní návrh, který byl předložen zástupcům cílových skupin. Jejich zpětná vazba přispěla k ucelení tohoto návrhu do jeho finální podoby. K následné implementaci byl použit framework Flutter a pro serverovou část framework Laravel. Oba se osvědčily jako vhodné nástroje, jejichž prostřednictvím byl naplněn cíl práce.
+
+Tato bakalářská práce umožnila autorovi získat praktické znalosti pro vývoj aplikace tohoto typu a zkušenosti s uživatelským průzkumem. Zároveň se jednalo o problém skutečných lidí, ne pouze modelovou situaci, který má aplikace šanci vyřešit. 
+
+Do budoucna je plánované nasazení aplikace. Dalším krokem bude oslovení podniků a~navázání spolupráce s těmi, které budou ochotné zapojit se do testovacího provozu, během něhož by k aplikaci měl přístup pouze omezený počet uživatel. Tímto způsobem by bylo možné navázat efektivnější komunikaci s oběma skupinami a~získanou zpětnou vazbu využít k dalším úpravám aplikace před její distribucí veřejnosti. 

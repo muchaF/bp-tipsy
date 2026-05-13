@@ -42,7 +42,7 @@ Pro spuštění je použit CLI nástroj Laravel Sail pro práci s výchozím Doc
 ### Kroky:
 1. Stažení knihoven (složka `vendor/`) přes bez PHP přes docker
 ```
-docker run --rm \ 
+docker run --rm \
     -u "$(id -u):$(id -g)" \
     -v "$(pwd):/var/www/html" \
     -w /var/www/html \
